@@ -33,6 +33,10 @@
             if (siteContent.author.name) el.textContent = siteContent.author.name;
         });
 
+        document.querySelectorAll('[data-content="author-tagline"]').forEach(function (el) {
+            if (siteContent.author.tagline) el.textContent = siteContent.author.tagline;
+        });
+
         document.querySelectorAll('[data-content="author-photo"]').forEach(function (el) {
             if (siteContent.author.profileImage) {
                 el.src = siteContent.author.profileImage;
@@ -44,17 +48,22 @@
 
         const citiesStage = document.getElementById('cities-stage');
         if (citiesStage && siteContent.author.cities) {
-            const profileCenter = citiesStage.querySelector('.profile-center');
-            const panels = siteContent.author.cities.map(function (city) {
-                return '<div class="city-panel">' +
-                    '<img src="' + city.image + '" alt="' + city.name + '" onerror="this.style.opacity=\'0\'">' +
-                    '<div class="city-meta">' +
-                    '<span class="city-name">' + city.name + '</span>' +
-                    '<span class="city-years">' + city.years + '</span>' +
-                    '</div></div>';
+            const rowGroups = [[0, 1], [2, 3, 4]];
+            citiesStage.innerHTML = rowGroups.map(function (indexes) {
+                return '<div class="city-row">' + indexes.map(function (index) {
+                    const city = siteContent.author.cities[index];
+                    if (!city) return '';
+                    const years = city.years ? '<span class="city-years">' + city.years + '</span>' : '';
+                    const blurb = city.blurb ? '<p class="city-blurb">' + city.blurb + '</p>' : '';
+                    return '<div class="city-panel" data-city="' + index + '">' +
+                        '<img src="' + city.image + '" alt="' + city.name + '" onerror="this.style.opacity=\'0\'">' +
+                        blurb +
+                        '<div class="city-meta">' +
+                        '<span class="city-name">' + city.name + '</span>' +
+                        years +
+                        '</div></div>';
+                }).join('') + '</div>';
             }).join('');
-            citiesStage.insertAdjacentHTML('afterbegin', panels);
-            if (profileCenter) citiesStage.appendChild(profileCenter);
         }
 
         const trilogyBlurb = document.getElementById('trilogy-blurb');
@@ -117,8 +126,172 @@
             });
         }
 
-        const hashedBook = bookById(location.hash.slice(1));
-        document.title = hashedBook ? hashedBook.title + ' - ' + siteContent.author.name : siteContent.author.name;
+    }
+
+    function initCityHover() {
+        const stage = document.getElementById('cities-stage');
+        const landing = stage && stage.closest('.landing');
+        if (!stage || !landing || landing.dataset.citiesReady) return;
+        if (stage.querySelectorAll('.city-panel').length < 2) return;
+        landing.dataset.citiesReady = '1';
+
+        const duration = 1000;
+        let hitShares = [];
+        let visualShares = [];
+        let active = null;
+        let frame = 0;
+
+        function panels() {
+            return Array.prototype.slice.call(stage.querySelectorAll('.city-panel'));
+        }
+
+        function ease(t) {
+            const x1 = 0.4;
+            const y1 = 0;
+            const x2 = 0.2;
+            const y2 = 1;
+            function curve(u, a, b) {
+                const o = 1 - u;
+                return 3 * a * o * o * u + 3 * b * o * u * u + u * u * u;
+            }
+            function slope(u, a, b) {
+                const o = 1 - u;
+                return 3 * a * o * o + 6 * (b - a) * o * u + 3 * (1 - b) * u * u;
+            }
+            let u = t;
+            for (let i = 0; i < 5; i++) {
+                const x = curve(u, x1, x2) - t;
+                const d = slope(u, x1, x2);
+                if (Math.abs(d) < 1e-5) break;
+                u = Math.min(1, Math.max(0, u - x / d));
+            }
+            return curve(Math.min(1, Math.max(0, u)), y1, y2);
+        }
+
+        function rowShift(width, height, count) {
+            return Math.min(height * 0.42, width / count * 0.72);
+        }
+
+        function targetShares(index) {
+            const shares = [];
+            stage.querySelectorAll('.city-row').forEach(function (row) {
+                const items = Array.prototype.slice.call(row.querySelectorAll('.city-panel'));
+                const count = items.length;
+                const local = index === null ? -1 : items.findIndex(function (panel) {
+                    return Number(panel.getAttribute('data-city')) === index;
+                });
+                const base = 1 / count;
+                const hovered = local === -1 ? base : Math.min(0.78, base + 0.24);
+                const rest = local === -1 ? base : (1 - hovered) / (count - 1);
+                items.forEach(function (panel, i) {
+                    shares[Number(panel.getAttribute('data-city'))] = i === local ? hovered : rest;
+                });
+            });
+            return shares;
+        }
+
+        function paint(shareList, index) {
+            stage.querySelectorAll('.city-row').forEach(function (row) {
+                const items = Array.prototype.slice.call(row.querySelectorAll('.city-panel'));
+                const rect = row.getBoundingClientRect();
+                const width = rect.width;
+                const height = rect.height;
+                const count = items.length;
+                if (!count || !width || !height) return;
+                const shift = rowShift(width, height, count);
+                let before = 0;
+                items.forEach(function (panel, local) {
+                    const cityIndex = Number(panel.getAttribute('data-city'));
+                    const share = shareList[cityIndex];
+                    const first = local === 0;
+                    const last = local === count - 1;
+                    const left = first ? 0 : before * width - shift / 2;
+                    const edge = first || last ? shift / 2 : shift;
+                    const box = share * width + edge;
+                    const bottom = height + 'px';
+                    const maxBox = Math.min(0.78, 1 / count + 0.24) * width + edge;
+                    const img = panel.querySelector('img');
+                    if (img) {
+                        img.style.left = ((box - maxBox) / 2) + 'px';
+                        img.style.width = maxBox + 'px';
+                        img.style.height = bottom;
+                    }
+                    const clip = first
+                        ? 'polygon(0px 0px, ' + box + 'px 0px, ' + (box - shift) + 'px ' + bottom + ', 0px ' + bottom + ')'
+                        : last
+                            ? 'polygon(' + shift + 'px 0px, ' + box + 'px 0px, ' + box + 'px ' + bottom + ', 0px ' + bottom + ')'
+                            : 'polygon(' + shift + 'px 0px, ' + box + 'px 0px, ' + (box - shift) + 'px ' + bottom + ', 0px ' + bottom + ')';
+                    panel.style.left = left + 'px';
+                    panel.style.width = box + 'px';
+                    panel.style.height = bottom;
+                    panel.style.clipPath = clip;
+                    panel.style.zIndex = cityIndex === index ? String(count + 2) : String(count - local);
+                    panel.style.setProperty('--shift', shift + 'px');
+                    panel.classList.toggle('is-active', cityIndex === index);
+                    before += share;
+                });
+            });
+            visualShares = shareList.slice();
+        }
+
+        function layout(index, animate) {
+            const next = targetShares(index);
+            hitShares = next;
+            if (!visualShares.length) visualShares = next.slice();
+            cancelAnimationFrame(frame);
+            if (!animate) {
+                visualShares = next.slice();
+                paint(visualShares, index);
+                active = index;
+                return;
+            }
+            const start = visualShares.slice();
+            const began = performance.now();
+            active = index;
+            function step(now) {
+                const t = Math.min(1, (now - began) / duration);
+                const eased = ease(t);
+                paint(start.map(function (share, i) {
+                    return share + (next[i] - share) * eased;
+                }), index);
+                if (t < 1) frame = requestAnimationFrame(step);
+            }
+            frame = requestAnimationFrame(step);
+        }
+
+        layout(null, false);
+        window.addEventListener('resize', function () {
+            layout(active, false);
+        });
+
+        function cityAt(event) {
+            const rows = stage.querySelectorAll('.city-row');
+            for (let r = 0; r < rows.length; r++) {
+                const rect = rows[r].getBoundingClientRect();
+                if (event.clientY >= rect.bottom && r < rows.length - 1) continue;
+                const items = rows[r].querySelectorAll('.city-panel');
+                const count = items.length;
+                if (!count || !rect.width || !rect.height) return 0;
+                const shift = rowShift(rect.width, rect.height, count);
+                const seamOffset = shift * (0.5 - (event.clientY - rect.top) / rect.height);
+                let edge = rect.left;
+                for (let i = 0; i < count - 1; i++) {
+                    edge += hitShares[Number(items[i].getAttribute('data-city'))] * rect.width;
+                    if (event.clientX < edge + seamOffset) return Number(items[i].getAttribute('data-city'));
+                }
+                return Number(items[count - 1].getAttribute('data-city'));
+            }
+            return 0;
+        }
+
+        landing.addEventListener('mousemove', function (event) {
+            const index = cityAt(event);
+            if (index !== active) layout(index, true);
+        });
+
+        landing.addEventListener('mouseleave', function () {
+            layout(null, true);
+        });
     }
 
     function initSocial() {
@@ -129,94 +302,53 @@
         };
 
         const homeSocial = document.getElementById('home-social');
-        const toggle = document.getElementById('home-social-toggle');
-        if (!homeSocial || !toggle || !siteContent.social) return;
+        if (!homeSocial || !siteContent.social) return;
 
         homeSocial.innerHTML = siteContent.social.map(function (item) {
             const icon = socialIcons[item.type] || '';
+            const label = '<span class="social-label">' + item.title + '</span>';
             if (item.type === 'linkedin' || item.type === 'instagram') {
-                return '<a href="' + item.url + '" class="contact-link" title="' + item.title + '" target="_blank" rel="noopener noreferrer">' + icon + '</a>';
+                return '<a href="' + item.url + '" class="contact-link" target="_blank" rel="noopener noreferrer">' + icon + label + '</a>';
             }
             const displayUrl = item.url.replace(/^(mailto:|tel:)/, '');
-            return '<span class="contact-link" data-tooltip="' + displayUrl + '">' + icon + '</span>';
+            return '<button type="button" class="contact-link" data-copy="' + displayUrl + '">' + icon + label + '</button>';
         }).join('');
 
-        homeSocial.querySelectorAll('span.contact-link').forEach(function (span) {
-            span.style.cursor = 'pointer';
-            span.addEventListener('click', function () {
-                const textToCopy = span.getAttribute('data-tooltip');
-                if (!textToCopy || textToCopy === 'Copied!') return;
+        homeSocial.querySelectorAll('button.contact-link').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const textToCopy = button.getAttribute('data-copy');
+                const label = button.querySelector('.social-label');
+                if (!textToCopy || !label || label.textContent === 'Copied') return;
+                const original = label.textContent;
                 navigator.clipboard.writeText(textToCopy).then(function () {
-                    span.setAttribute('data-tooltip', 'Copied!');
+                    label.textContent = 'Copied';
                     setTimeout(function () {
-                        span.setAttribute('data-tooltip', textToCopy);
+                        label.textContent = original;
                     }, 2000);
                 }).catch(function (err) {
                     console.error('Failed to copy:', err);
                 });
             });
         });
-
-        const hoverFine = window.matchMedia('(hover: hover) and (pointer: fine)');
-        let closeTimer;
-
-        function setOpen(open) {
-            clearTimeout(closeTimer);
-            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            homeSocial.classList.toggle('is-open', open);
-        }
-
-        function scheduleClose() {
-            clearTimeout(closeTimer);
-            closeTimer = setTimeout(function () {
-                toggle.setAttribute('aria-expanded', 'false');
-                homeSocial.classList.remove('is-open');
-            }, 180);
-        }
-
-        if (hoverFine.matches) {
-            toggle.addEventListener('mouseenter', function () { setOpen(true); });
-            homeSocial.addEventListener('mouseenter', function () { setOpen(true); });
-            toggle.addEventListener('mouseleave', scheduleClose);
-            homeSocial.addEventListener('mouseleave', scheduleClose);
-            toggle.addEventListener('focus', function () { setOpen(true); });
-            toggle.addEventListener('blur', scheduleClose);
-            homeSocial.addEventListener('focusin', function () { setOpen(true); });
-            homeSocial.addEventListener('focusout', scheduleClose);
-        } else {
-            toggle.addEventListener('click', function () {
-                setOpen(toggle.getAttribute('aria-expanded') !== 'true');
-            });
-        }
-
     }
 
     function initPanel() {
         const panel = document.getElementById('home-panel');
         const sheet = document.getElementById('home-panel-sheet');
-        const views = {
-            books: document.getElementById('home-panel-books'),
-            book: document.getElementById('home-panel-book'),
-            predictions: document.getElementById('home-panel-predictions')
-        };
-        const triggers = document.querySelectorAll('[data-open-panel]');
         const pdfLink = document.getElementById('panel-book-pdf');
         const kindleBtn = document.getElementById('panel-book-kindle');
         const kindleSteps = document.getElementById('panel-book-kindle-steps');
         const kindleDownload = document.getElementById('panel-book-kindle-download');
+        const booksGrid = document.getElementById('books-grid');
         let lastTrigger = null;
         let active = null;
 
-        function setExpanded(name) {
-            triggers.forEach(function (btn) {
-                const openName = name === 'books' || bookById(name) ? 'books' : name;
-                btn.setAttribute('aria-expanded', btn.getAttribute('data-open-panel') === openName ? 'true' : 'false');
-            });
-        }
-
         function setPageTitle(name) {
             const book = bookById(name);
-            document.title = book ? book.title + ' - ' + siteContent.author.name : siteContent.author.name;
+            const sections = { books: 'Books', predictions: 'Predictions', social: 'Social' };
+            if (book) document.title = book.title + ' - ' + siteContent.author.name;
+            else if (sections[name]) document.title = sections[name] + ' - ' + siteContent.author.name;
+            else document.title = siteContent.author.name;
         }
 
         function fillBook(book) {
@@ -271,34 +403,13 @@
             }
         }
 
-        function viewFor(name) {
-            if (bookById(name)) return views.book;
-            return views[name] || null;
-        }
-
-        function show(name) {
-            const view = viewFor(name);
-            if (!view) return;
-            const book = bookById(name);
-            if (book) fillBook(book);
-            Object.keys(views).forEach(function (key) {
-                views[key].hidden = views[key] !== view;
-            });
-            const title = view.querySelector('h2');
-            if (title) sheet.setAttribute('aria-labelledby', title.id);
-            const backBtn = sheet.querySelector('[data-panel-back]');
-            if (backBtn) backBtn.hidden = !(name === 'predictions' || book);
-            const socialToggle = document.getElementById('home-social-toggle');
-            const socialPanel = document.getElementById('home-social');
-            if (socialToggle && socialPanel) {
-                socialToggle.setAttribute('aria-expanded', 'false');
-                socialPanel.classList.remove('is-open');
-            }
+        function show(book) {
+            fillBook(book);
             panel.hidden = false;
+            document.body.classList.add('panel-open');
             sheet.scrollTop = 0;
-            active = name;
-            setExpanded(name);
-            setPageTitle(name);
+            active = book.id;
+            setPageTitle(book.id);
             const closeBtn = sheet.querySelector('.home-panel-close');
             if (closeBtn) closeBtn.focus();
         }
@@ -306,22 +417,13 @@
         function hide() {
             if (panel.hidden) return;
             panel.hidden = true;
+            document.body.classList.remove('panel-open');
             active = null;
-            setExpanded('');
             if (lastTrigger) lastTrigger.focus();
         }
 
-        function open(name, trigger) {
-            if (trigger) lastTrigger = trigger;
-            if (location.hash !== '#' + name) {
-                history.pushState({ panel: name }, '', '#' + name);
-            }
-            show(name);
-        }
-
         function close() {
-            const hash = location.hash.slice(1);
-            if (hash === 'books' || hash === 'predictions' || bookById(hash)) {
+            if (bookById(location.hash.slice(1))) {
                 history.pushState(null, '', location.pathname + location.search);
             }
             hide();
@@ -330,28 +432,30 @@
 
         function sync() {
             const hash = location.hash.slice(1);
-            if (hash === 'books' || hash === 'predictions' || bookById(hash)) {
-                if (!lastTrigger) {
-                    lastTrigger = document.querySelector('[data-open-panel="' + (bookById(hash) ? 'books' : hash) + '"]');
+            const book = bookById(hash);
+            if (book) {
+                if (!lastTrigger && booksGrid) {
+                    lastTrigger = booksGrid.querySelector('a[href="#' + hash + '"]');
                 }
-                show(hash);
+                show(book);
             } else if (active) {
                 hide();
-                setPageTitle('');
+                setPageTitle(hash);
+            } else {
+                setPageTitle(hash);
             }
         }
 
-        triggers.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                const name = btn.getAttribute('data-open-panel');
-                if (active === name) close();
-                else open(name, btn);
+        if (booksGrid) {
+            booksGrid.addEventListener('click', function (e) {
+                const link = e.target.closest('a[href^="#"]');
+                if (link) lastTrigger = link;
             });
-        });
+        }
 
         panel.addEventListener('click', function (e) {
             if (e.target.closest('[data-panel-back]')) {
-                open('books');
+                location.hash = 'books';
                 return;
             }
             if (e.target.closest('[data-close-panel]')) close();
@@ -365,17 +469,9 @@
                 return;
             }
             if (e.key !== 'Tab' || !active) return;
-            const closeBtn = sheet.querySelector('.home-panel-close');
-            const backBtn = sheet.querySelector('[data-panel-back]');
-            const focusable = [];
-            if (backBtn && !backBtn.hidden) focusable.push(backBtn);
-            focusable.push(closeBtn);
-            const activeView = viewFor(active);
-            if (activeView) {
-                focusable.push.apply(focusable, Array.from(activeView.querySelectorAll('a[href], button:not([disabled])')).filter(function (el) {
-                    return el.getClientRects().length > 0;
-                }));
-            }
+            const focusable = Array.from(sheet.querySelectorAll('a[href], button:not([disabled])')).filter(function (el) {
+                return el.getClientRects().length > 0;
+            });
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
             if (!first || !last) return;
@@ -423,6 +519,7 @@
             return;
         }
         render();
+        initCityHover();
         initSocial();
         initPanel();
     }

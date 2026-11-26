@@ -1,22 +1,38 @@
 const siteContent = {
     author: {
         name: "Damien Lefebvre",
+        tagline: "Stories and yearly predictions.",
         profileImage: "images/profile_2.JPG",
         cities: [
             {
+                name: "France",
+                years: "Until 2015",
+                blurb: "Home, until I left in 2015.",
+                image: "images/city-aix-les-bains.webp"
+            },
+            {
                 name: "Los Angeles",
                 years: "2015 — 2019",
-                image: "images/city-los-angeles.jpg"
+                blurb: "Four years on the west coast.",
+                image: "images/city-los-angeles.webp"
             },
             {
                 name: "New York",
                 years: "2019 — 2021",
-                image: "images/city-new-york.jpg"
+                blurb: "A shorter stay, from 2019 to 2021.",
+                image: "images/city-new-york.webp"
             },
             {
                 name: "Chicago",
                 years: "2021 — 2026",
-                image: "images/city-chicago.jpg"
+                blurb: "Five years here, through 2026.",
+                image: "images/city-chicago.webp"
+            },
+            {
+                name: "Miami",
+                years: "2026 — Present",
+                blurb: "Where I live now.",
+                image: "images/city-miami.webp"
             }
         ]
     },
