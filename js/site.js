@@ -265,6 +265,7 @@
         });
 
         function cityAt(event) {
+            if (event.target.closest && event.target.closest('.identity-panel')) return null;
             const rows = stage.querySelectorAll('.city-row');
             for (let r = 0; r < rows.length; r++) {
                 const rect = rows[r].getBoundingClientRect();

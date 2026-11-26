@@ -78,34 +78,27 @@ body.panel-open {
 .landing-identity {
     position: absolute;
     z-index: 8;
-    inset: 0 0 6.5rem 0;
+    inset: 0;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    gap: 0.85rem;
-    padding: 1.5rem 1.5rem 0;
+    padding: 1.5rem;
     pointer-events: none;
 }
 
-.landing-identity::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: min(40rem, 88vw);
-    height: min(26rem, 78%);
-    transform: translate(-50%, -46%);
-    background: radial-gradient(
-        ellipse at center,
-        rgba(17, 17, 16, 0.78) 0%,
-        rgba(17, 17, 16, 0.46) 36%,
-        rgba(17, 17, 16, 0.08) 60%,
-        transparent 72%
-    );
-    z-index: -1;
-    pointer-events: none;
+.identity-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.85rem;
+    width: min(22rem, calc(100% - 1rem));
+    padding: 1.85rem 1.75rem 1.55rem;
+    background: rgba(17, 17, 16, 0.94);
+    border: 1px solid rgba(242, 241, 236, 0.14);
+    border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    pointer-events: auto;
 }
 
 .landing-identity .profile-orb {
@@ -589,9 +582,12 @@ body.panel-open {
 
 @media (max-width: 768px) {
     .landing-identity {
-        inset: 0 0 5rem 0;
-        padding: 1rem 1.25rem 0;
+        padding: 1rem;
+    }
+
+    .identity-panel {
         gap: 0.65rem;
+        padding: 1.35rem 1.2rem 1.15rem;
     }
 
     .profile-orb {
