@@ -21,71 +21,27 @@
     <meta name="twitter:image" content="https://damienl.com/og-image.jpg">
     <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-page="landing">
     <main>
         <section class="landing" id="home">
             <div class="landing-identity">
                 <div class="identity-panel">
+                    <nav class="identity-nav" aria-label="Pages">
+                        <a href="books.html">Books</a>
+                        <a href="predictions.html">Predictions</a>
+                    </nav>
                     <div class="profile-orb">
                         <img data-content="author-photo" alt="">
                     </div>
                     <h1 class="home-brand" data-content="author-name">Damien Lefebvre</h1>
-                    <p class="tagline" data-content="author-tagline">Stories and yearly predictions.</p>
+                    <div class="home-social" id="home-social"></div>
                 </div>
             </div>
             <div class="cities-section" id="cities" role="region" aria-label="Cities">
                 <div class="cities-stage" id="cities-stage"></div>
             </div>
         </section>
-        <section class="social-section" id="social">
-            <h2>Social</h2>
-            <div class="home-social" id="home-social"></div>
-        </section>
-        <section class="shelf" id="books">
-            <div class="page-intro">
-                <h2>Books</h2>
-                <div class="trilogy-blurb" id="trilogy-blurb"></div>
-            </div>
-            <div class="books-grid" id="books-grid"></div>
-        </section>
-        <section class="shelf" id="predictions">
-            <div class="page-intro">
-                <h2>Predictions</h2>
-                <div class="predictions-blurb" id="predictions-blurb"></div>
-            </div>
-            <div class="predictions-grid" id="predictions-grid"></div>
-        </section>
     </main>
-    <div class="home-panel" id="home-panel" hidden>
-        <div class="home-panel-backdrop" data-close-panel></div>
-        <div class="home-panel-sheet" id="home-panel-sheet" role="dialog" aria-modal="true" aria-labelledby="home-panel-book-title">
-            <div class="home-panel-bar">
-                <button type="button" class="home-panel-back" data-panel-back>Back</button>
-                <button type="button" class="home-panel-close" data-close-panel>Close</button>
-            </div>
-            <div class="book-content">
-                <div class="book-cover" id="panel-book-cover-wrap">
-                    <img id="panel-book-cover" alt="">
-                </div>
-                <div class="book-details">
-                    <h2 id="home-panel-book-title"></h2>
-                    <p class="book-year" id="panel-book-year"></p>
-                    <div class="book-summary" id="panel-book-summary"></div>
-                    <div class="book-actions">
-                        <a href="#" id="panel-book-pdf" class="pdf-link" target="_blank" rel="noopener">Read PDF</a>
-                        <button type="button" id="panel-book-kindle" class="pdf-link kindle-link" aria-expanded="false" aria-controls="panel-book-kindle-steps">Send to Kindle</button>
-                    </div>
-                    <div class="kindle-steps" id="panel-book-kindle-steps" hidden>
-                        <p><strong>Send to your Kindle in 2 quick steps:</strong></p>
-                        <ol>
-                            <li><a href="#" id="panel-book-kindle-download">Download the file</a> to your device.</li>
-                            <li>Open <a href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Amazon's Send to Kindle page</a> and drop the file in.</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
     <script src="js/content.js"></script>
     <script src="js/site.js"></script>
 </body>

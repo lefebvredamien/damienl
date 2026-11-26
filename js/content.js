@@ -1,37 +1,61 @@
 const siteContent = {
     author: {
         name: "Damien Lefebvre",
-        tagline: "Stories and yearly predictions.",
         profileImage: "images/profile_2.JPG",
         cities: [
             {
                 name: "France",
                 years: "Until 2015",
-                blurb: "Home, until I left in 2015.",
+                blurb: "Born and raised in Aix-les-Bains",
+                favorites: {
+                    restaurant: "Le Belvédère",
+                    run: "la Chapelle de Notre-Dame de l'Unité",
+                    museum: "Théâtre de Verdure"
+                },
                 image: "images/city-aix-les-bains.webp"
             },
             {
                 name: "Los Angeles",
                 years: "2015 — 2019",
-                blurb: "Four years on the west coast.",
+                blurb: "Studied Math & CS at UCLA",
+                favorites: {
+                    restaurant: "The Butcher's Daughter (Abbot Kinney)",
+                    run: "Griffith Park",
+                    museum: "Academy Museum of Motion Pictures"
+                },
                 image: "images/city-los-angeles.webp"
             },
             {
                 name: "New York",
                 years: "2019 — 2021",
-                blurb: "A shorter stay, from 2019 to 2021.",
+                blurb: "Worked at WorldQuant",
+                favorites: {
+                    restaurant: "Pastis",
+                    run: "Hudson River Park",
+                    museum: "The Metropolitan Museum of Art"
+                },
                 image: "images/city-new-york.webp"
             },
             {
                 name: "Chicago",
                 years: "2021 — 2026",
-                blurb: "Five years here, through 2026.",
+                blurb: "Worked at DRW (HQ)",
+                favorites: {
+                    restaurant: "Aba",
+                    run: "Lincoln Park",
+                    museum: "Frederick C. Robie House"
+                },
                 image: "images/city-chicago.webp"
             },
             {
                 name: "Miami",
                 years: "2026 — Present",
-                blurb: "Where I live now.",
+                blurb: "Working at DRW (remote)",
+                favorites: {
+                    restaurant: "Le Bouchon du Grove",
+                    run: "Miami Beach Boardwalk",
+                    museum: "Vizcaya Museum"
+                },
                 image: "images/city-miami.webp"
             }
         ]
@@ -39,7 +63,7 @@ const siteContent = {
     trilogy: {
         description: ["<em>The Road We Pave</em> is a collection of short stories following resourceful characters throughout Europe.",
             "Parts I and II flow chronologically; <em>All that we felt</em> is a prequel spinoff.",
-            "<em>Timefall</em> is a standalone short story, and you can find my annual predictions <a href=\"#predictions\">here</a>.",
+            "<em>Timefall</em> is a standalone short story, and you can find my annual predictions <a href=\"predictions.html\">here</a>.",
         ]
     },
     books: [

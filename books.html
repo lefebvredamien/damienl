@@ -2,10 +2,73 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0;url=index.html#books">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Books - Damien Lefebvre</title>
-    <link rel="canonical" href="https://damienl.com/#books">
-    <script>location.replace('index.html#books');</script>
+    <meta name="description" content="Stories and yearly predictions.">
+    <link rel="canonical" href="https://damienl.com/books.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Damien Lefebvre">
+    <meta property="og:title" content="Books - Damien Lefebvre">
+    <meta property="og:description" content="Stories and yearly predictions.">
+    <meta property="og:url" content="https://damienl.com/books.html">
+    <meta property="og:image" content="https://damienl.com/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Damien Lefebvre">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Books - Damien Lefebvre">
+    <meta name="twitter:description" content="Stories and yearly predictions.">
+    <meta name="twitter:image" content="https://damienl.com/og-image.jpg">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
-<body></body>
+<body data-page="books">
+    <header class="site-header">
+        <a class="site-mark" href="index.html">Damien Lefebvre</a>
+        <nav class="site-nav" aria-label="Pages">
+            <a href="books.html" aria-current="page">Books</a>
+            <a href="predictions.html">Predictions</a>
+        </nav>
+    </header>
+    <main class="page">
+        <section class="shelf">
+            <div class="page-intro">
+                <h2>Books</h2>
+                <div class="trilogy-blurb" id="trilogy-blurb"></div>
+            </div>
+            <div class="books-grid" id="books-grid"></div>
+        </section>
+    </main>
+    <div class="home-panel" id="home-panel" hidden>
+        <div class="home-panel-backdrop" data-close-panel></div>
+        <div class="home-panel-sheet" id="home-panel-sheet" role="dialog" aria-modal="true" aria-labelledby="home-panel-book-title">
+            <div class="home-panel-bar">
+                <button type="button" class="home-panel-back" data-panel-back>Back</button>
+                <button type="button" class="home-panel-close" data-close-panel>Close</button>
+            </div>
+            <div class="book-content">
+                <div class="book-cover" id="panel-book-cover-wrap">
+                    <img id="panel-book-cover" alt="">
+                </div>
+                <div class="book-details">
+                    <h2 id="home-panel-book-title"></h2>
+                    <p class="book-year" id="panel-book-year"></p>
+                    <div class="book-summary" id="panel-book-summary"></div>
+                    <div class="book-actions">
+                        <a href="#" id="panel-book-pdf" class="pdf-link" target="_blank" rel="noopener">Read PDF</a>
+                        <button type="button" id="panel-book-kindle" class="pdf-link kindle-link" aria-expanded="false" aria-controls="panel-book-kindle-steps">Send to Kindle</button>
+                    </div>
+                    <div class="kindle-steps" id="panel-book-kindle-steps" hidden>
+                        <p><strong>Send to your Kindle in 2 quick steps:</strong></p>
+                        <ol>
+                            <li><a href="#" id="panel-book-kindle-download">Download the file</a> to your device.</li>
+                            <li>Open <a href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Amazon's Send to Kindle page</a> and drop the file in.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/content.js"></script>
+    <script src="js/site.js"></script>
+</body>
 </html>

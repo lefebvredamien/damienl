@@ -22,6 +22,13 @@
         return siteContent.books.find(function (book) { return book.id === id; }) || null;
     }
 
+    function text(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
     function paragraphs(value) {
         if (!value) return '';
         const items = Array.isArray(value) ? value : [value];
@@ -31,10 +38,6 @@
     function render() {
         document.querySelectorAll('[data-content="author-name"]').forEach(function (el) {
             if (siteContent.author.name) el.textContent = siteContent.author.name;
-        });
-
-        document.querySelectorAll('[data-content="author-tagline"]').forEach(function (el) {
-            if (siteContent.author.tagline) el.textContent = siteContent.author.tagline;
         });
 
         document.querySelectorAll('[data-content="author-photo"]').forEach(function (el) {
@@ -54,7 +57,19 @@
                     const city = siteContent.author.cities[index];
                     if (!city) return '';
                     const years = city.years ? '<span class="city-years">' + city.years + '</span>' : '';
-                    const blurb = city.blurb ? '<p class="city-blurb">' + city.blurb + '</p>' : '';
+                    const favoriteLabels = { restaurant: 'Favorite restaurant', run: 'Favorite run', museum: 'Favorite museum' };
+                    const favorites = city.favorites
+                        ? '<div class="city-favorites">' + ['restaurant', 'run', 'museum'].map(function (key) {
+                            if (!city.favorites[key]) return '';
+                            return '<p class="city-fav"><span class="city-fav-label">' + favoriteLabels[key] + '</span>' + text(city.favorites[key]) + '</p>';
+                        }).join('') + '</div>'
+                        : '';
+                    const blurb = (city.blurb || favorites)
+                        ? '<div class="city-blurb">' +
+                            (city.blurb ? '<p class="city-blurb-line">' + text(city.blurb) + '</p>' : '') +
+                            favorites +
+                          '</div>'
+                        : '';
                     return '<div class="city-panel" data-city="' + index + '">' +
                         '<img src="' + city.image + '" alt="' + city.name + '" onerror="this.style.opacity=\'0\'">' +
                         blurb +
@@ -190,6 +205,52 @@
             return shares;
         }
 
+        function placeBlurb(panel, rowRect, panelLeft, box, shift, first, last) {
+            const blurb = panel.querySelector('.city-blurb');
+            if (!blurb) return;
+            const idEl = document.querySelector('.identity-panel');
+            const idRect = idEl ? idEl.getBoundingClientRect() : null;
+            const gutter = 14;
+            let x0 = panelLeft + (first ? 0 : shift / 2) + gutter;
+            let x1 = panelLeft + box - (last ? 0 : shift / 2) - gutter;
+            const pockets = [];
+            const coversRow = idRect && idRect.bottom > rowRect.top + 4 && idRect.top < rowRect.bottom - 4;
+            if (coversRow && idRect.left < x1 && idRect.right > x0) {
+                if (idRect.left - gutter - x0 >= 150) pockets.push([x0, idRect.left - gutter]);
+                if (x1 - (idRect.right + gutter) >= 150) pockets.push([idRect.right + gutter, x1]);
+            } else if (x1 - x0 >= 80) {
+                pockets.push([x0, x1]);
+            }
+            if (pockets.length) {
+                pockets.sort(function (a, b) { return (b[1] - b[0]) - (a[1] - a[0]); });
+                const span = pockets[0];
+                const spanW = span[1] - span[0];
+                const column = Math.min(spanW, 320);
+                blurb.style.left = (span[0] + (spanW - column) / 2 - panelLeft) + 'px';
+                blurb.style.width = column + 'px';
+                blurb.style.right = 'auto';
+                blurb.style.top = '50%';
+                blurb.style.bottom = 'auto';
+                blurb.classList.remove('is-band');
+                return;
+            }
+            const meta = panel.querySelector('.city-meta');
+            const metaH = meta ? meta.getBoundingClientRect().height : 72;
+            const above = idRect ? idRect.top - rowRect.top : rowRect.height;
+            const below = idRect ? rowRect.bottom - idRect.bottom - metaH : 0;
+            blurb.style.left = Math.max(gutter, x0 - panelLeft) + 'px';
+            blurb.style.width = Math.max(40, x1 - x0) + 'px';
+            blurb.style.right = 'auto';
+            blurb.classList.add('is-band');
+            if (below > above) {
+                blurb.style.top = 'auto';
+                blurb.style.bottom = (metaH + 10) + 'px';
+            } else {
+                blurb.style.top = '0.85rem';
+                blurb.style.bottom = 'auto';
+            }
+        }
+
         function paint(shareList, index) {
             stage.querySelectorAll('.city-row').forEach(function (row) {
                 const items = Array.prototype.slice.call(row.querySelectorAll('.city-panel'));
@@ -228,6 +289,7 @@
                     panel.style.zIndex = cityIndex === index ? String(count + 2) : String(count - local);
                     panel.style.setProperty('--shift', shift + 'px');
                     panel.classList.toggle('is-active', cityIndex === index);
+                    placeBlurb(panel, rect, rect.left + left, box, shift, first, last);
                     before += share;
                 });
             });
@@ -307,24 +369,21 @@
 
         homeSocial.innerHTML = siteContent.social.map(function (item) {
             const icon = socialIcons[item.type] || '';
-            const label = '<span class="social-label">' + item.title + '</span>';
             if (item.type === 'linkedin' || item.type === 'instagram') {
-                return '<a href="' + item.url + '" class="contact-link" target="_blank" rel="noopener noreferrer">' + icon + label + '</a>';
+                return '<a href="' + item.url + '" class="contact-link" aria-label="' + item.title + '" title="' + item.title + '" target="_blank" rel="noopener noreferrer">' + icon + '</a>';
             }
             const displayUrl = item.url.replace(/^(mailto:|tel:)/, '');
-            return '<button type="button" class="contact-link" data-copy="' + displayUrl + '">' + icon + label + '</button>';
+            return '<button type="button" class="contact-link" data-copy="' + displayUrl + '" data-tooltip="' + displayUrl + '" aria-label="' + item.title + '">' + icon + '</button>';
         }).join('');
 
         homeSocial.querySelectorAll('button.contact-link').forEach(function (button) {
             button.addEventListener('click', function () {
                 const textToCopy = button.getAttribute('data-copy');
-                const label = button.querySelector('.social-label');
-                if (!textToCopy || !label || label.textContent === 'Copied') return;
-                const original = label.textContent;
+                if (!textToCopy || button.getAttribute('data-tooltip') === 'Copied!') return;
                 navigator.clipboard.writeText(textToCopy).then(function () {
-                    label.textContent = 'Copied';
+                    button.setAttribute('data-tooltip', 'Copied!');
                     setTimeout(function () {
-                        label.textContent = original;
+                        button.setAttribute('data-tooltip', textToCopy);
                     }, 2000);
                 }).catch(function (err) {
                     console.error('Failed to copy:', err);
@@ -335,6 +394,7 @@
 
     function initPanel() {
         const panel = document.getElementById('home-panel');
+        if (!panel) return;
         const sheet = document.getElementById('home-panel-sheet');
         const pdfLink = document.getElementById('panel-book-pdf');
         const kindleBtn = document.getElementById('panel-book-kindle');
@@ -346,9 +406,10 @@
 
         function setPageTitle(name) {
             const book = bookById(name);
-            const sections = { books: 'Books', predictions: 'Predictions', social: 'Social' };
+            const pages = { books: 'Books', predictions: 'Predictions' };
+            const page = document.body.dataset.page;
             if (book) document.title = book.title + ' - ' + siteContent.author.name;
-            else if (sections[name]) document.title = sections[name] + ' - ' + siteContent.author.name;
+            else if (pages[page]) document.title = pages[page] + ' - ' + siteContent.author.name;
             else document.title = siteContent.author.name;
         }
 
@@ -455,11 +516,7 @@
         }
 
         panel.addEventListener('click', function (e) {
-            if (e.target.closest('[data-panel-back]')) {
-                location.hash = 'books';
-                return;
-            }
-            if (e.target.closest('[data-close-panel]')) close();
+            if (e.target.closest('[data-panel-back]') || e.target.closest('[data-close-panel]')) close();
         });
 
         document.addEventListener('keydown', function (e) {
@@ -514,11 +571,27 @@
         sync();
     }
 
+    function relocateLegacyHash() {
+        if (document.body.dataset.page !== 'landing') return false;
+        const hash = location.hash.slice(1);
+        const pages = { books: 'books.html', predictions: 'predictions.html' };
+        if (pages[hash]) {
+            location.replace(pages[hash]);
+            return true;
+        }
+        if (bookById(hash)) {
+            location.replace('books.html#' + hash);
+            return true;
+        }
+        return false;
+    }
+
     function init() {
         if (typeof siteContent === 'undefined') {
             console.error('content.js not loaded');
             return;
         }
+        if (relocateLegacyHash()) return;
         render();
         initCityHover();
         initSocial();
