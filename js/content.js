@@ -1,7 +1,7 @@
 const siteContent = {
     author: {
         name: "Damien Lefebvre",
-        profileImage: "images/profile_2.JPG",
+        profileImage: "images/profile_3.JPG",
         cities: [
             {
                 name: "France",
