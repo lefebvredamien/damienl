@@ -102,10 +102,23 @@
                 const cover = hasCover
                     ? '<img src="' + attr(book.coverImage) + '" alt="' + attr(book.title) + '" onerror="this.style.display=\'none\';">'
                     : '<div class="coming-soon">Coming Soon</div>';
+                const bookObject =
+                    '<div class="book-stage">' +
+                    '<div class="' + coverClass + '">' +
+                    '<div class="book-back" aria-hidden="true"></div>' +
+                    '<div class="book-spine" aria-hidden="true"></div>' +
+                    '<div class="book-pages" aria-hidden="true"></div>' +
+                    '<div class="book-top" aria-hidden="true"></div>' +
+                    '<div class="book-front">' + cover + '</div>' +
+                    '</div></div>';
                 const kindleFile = hasCover ? (book.epubLink || book.pdfLink || '') : '';
                 const stepsId = 'kindle-steps-' + book.id;
                 const pdf = book.pdfLink && hasCover
-                    ? '<a href="#" class="pdf-link" data-pdf="' + attr(book.pdfLink) + '">Read PDF</a>'
+                    ? '<a href="#" class="pdf-link" data-pdf="' + attr(book.pdfLink) + '">' +
+                        '<svg class="pdf-lock" viewBox="0 0 16 16" aria-hidden="true">' +
+                        '<rect x="3.2" y="7" width="9.6" height="6.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
+                        '<path d="M5.3 7V5.1a2.7 2.7 0 0 1 5.4 0V7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
+                        '</svg>Read PDF</a>'
                     : '';
                 const kindle = kindleFile
                     ? '<button type="button" class="pdf-link kindle-link" aria-expanded="false" aria-controls="' + stepsId + '">Send to Kindle</button>'
@@ -122,7 +135,7 @@
                     : '';
                 return '<article class="book" id="' + attr(book.id) + '">' +
                     '<div class="book-content">' +
-                    '<div class="' + coverClass + '">' + cover + '</div>' +
+                    bookObject +
                     '<div class="book-details">' +
                     '<h2 class="book-title">' + text(book.title) + '</h2>' +
                     '<p class="book-year">' + text(book.year) + '</p>' +
