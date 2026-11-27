@@ -10,7 +10,7 @@ const siteContent = {
                 favorites: {
                     restaurant: "Le Belvédère",
                     run: "la Chapelle de Notre-Dame de l'Unité",
-                    museum: "Théâtre de Verdure"
+                    museum: "Aqualis"
                 },
                 image: "images/city-aix-les-bains.webp"
             },

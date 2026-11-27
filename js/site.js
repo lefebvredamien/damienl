@@ -29,6 +29,10 @@
             .replace(/>/g, '&gt;');
     }
 
+    function attr(value) {
+        return text(value).replace(/"/g, '&quot;');
+    }
+
     function paragraphs(value) {
         if (!value) return '';
         const items = Array.isArray(value) ? value : [value];
@@ -81,34 +85,51 @@
             }).join('');
         }
 
-        const trilogyBlurb = document.getElementById('trilogy-blurb');
-        if (trilogyBlurb && siteContent.trilogy) {
-            trilogyBlurb.innerHTML = paragraphs(siteContent.trilogy.description);
-        }
-
         const predictionsBlurb = document.getElementById('predictions-blurb');
         if (predictionsBlurb && siteContent.predictions) {
             predictionsBlurb.innerHTML = paragraphs(siteContent.predictions.description);
         }
 
-        const booksGrid = document.getElementById('books-grid');
-        if (booksGrid) {
+        const booksList = document.getElementById('books-list');
+        if (booksList) {
             const order = { book1: 1, book2: 2, book4: 3, book3: 4 };
             const orderedBooks = siteContent.books.slice().sort(function (a, b) {
                 return (order[a.id] || 99) - (order[b.id] || 99);
             });
-            booksGrid.innerHTML = orderedBooks.map(function (book) {
+            booksList.innerHTML = orderedBooks.map(function (book) {
                 const hasCover = book.coverImage !== null && book.coverImage !== undefined;
                 const coverClass = hasCover ? 'book-cover' : 'book-cover coming-soon-cover';
                 const cover = hasCover
-                    ? '<img src="' + book.coverImage + '" alt="' + book.title + '" onerror="this.style.display=\'none\';">'
+                    ? '<img src="' + attr(book.coverImage) + '" alt="' + attr(book.title) + '" onerror="this.style.display=\'none\';">'
                     : '<div class="coming-soon">Coming Soon</div>';
-                return '<div class="book">' +
-                    '<a href="#' + book.id + '" class="book-cover-link"><div class="' + coverClass + '">' + cover + '</div></a>' +
-                    '<div class="book-info">' +
-                    '<a href="#' + book.id + '" class="book-title-link"><h2 class="book-title">' + book.title + '</h2></a>' +
-                    '<p class="book-year">' + book.year + '</p>' +
-                    '</div></div>';
+                const kindleFile = hasCover ? (book.epubLink || book.pdfLink || '') : '';
+                const stepsId = 'kindle-steps-' + book.id;
+                const pdf = book.pdfLink && hasCover
+                    ? '<a href="#" class="pdf-link" data-pdf="' + attr(book.pdfLink) + '">Read PDF</a>'
+                    : '';
+                const kindle = kindleFile
+                    ? '<button type="button" class="pdf-link kindle-link" aria-expanded="false" aria-controls="' + stepsId + '">Send to Kindle</button>'
+                    : '';
+                const steps = kindleFile
+                    ? '<div class="kindle-steps" id="' + stepsId + '" hidden>' +
+                        '<p><strong>Send to your Kindle in 2 quick steps:</strong></p>' +
+                        '<ol>' +
+                        '<li><a href="#" class="kindle-download" data-file="' + attr(kindleFile) + '">' +
+                        (book.epubLink ? 'Download the EPUB file' : 'Download the PDF file') +
+                        '</a> to your device.</li>' +
+                        '<li>Open <a href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Amazon\'s Send to Kindle page</a> and drop the file in.</li>' +
+                        '</ol></div>'
+                    : '';
+                return '<article class="book" id="' + attr(book.id) + '">' +
+                    '<div class="book-content">' +
+                    '<div class="' + coverClass + '">' + cover + '</div>' +
+                    '<div class="book-details">' +
+                    '<h2 class="book-title">' + text(book.title) + '</h2>' +
+                    '<p class="book-year">' + text(book.year) + '</p>' +
+                    '<div class="book-summary"><p>' + text(book.summary) + '</p></div>' +
+                    '<div class="book-actions">' + pdf + kindle + '</div>' +
+                    steps +
+                    '</div></div></article>';
             }).join('');
         }
 
@@ -347,7 +368,49 @@
             return !!(covers || clipped);
         }
 
+        let fitKey = '';
+
+        function fitIdentity() {
+            const panel = document.querySelector('.identity-panel');
+            if (!panel) return;
+            const open = landing.classList.contains('detail-open');
+            const available = landing.clientHeight;
+            const key = (open ? '1' : '0') + ':' + available;
+            if (key === fitKey) return;
+            if (open) {
+                panel.style.removeProperty('--card-fit');
+                fitKey = key;
+                return;
+            }
+            panel.style.setProperty('--card-fit', '1');
+            const needed = panel.offsetHeight;
+            if (!available || !needed) {
+                panel.style.removeProperty('--card-fit');
+                fitKey = key;
+                return;
+            }
+            const limit = available * 0.6;
+            let fit = Math.min(1, limit / needed);
+            if (fit > 0.97) {
+                panel.style.removeProperty('--card-fit');
+                fitKey = key;
+                return;
+            }
+            fit = Math.max(0.58, fit);
+            panel.style.setProperty('--card-fit', String(Math.round(fit * 1000) / 1000));
+            let actual = panel.offsetHeight;
+            if (actual > available - 28) {
+                fit = Math.max(0.42, fit * (available - 28) / actual);
+                panel.style.setProperty('--card-fit', String(Math.round(fit * 1000) / 1000));
+            } else if (actual > limit && fit > 0.58) {
+                fit = Math.max(0.58, fit * limit / actual);
+                panel.style.setProperty('--card-fit', String(Math.round(fit * 1000) / 1000));
+            }
+            fitKey = key;
+        }
+
         function paint(shareList, index) {
+            fitIdentity();
             const idEl = document.querySelector('.identity-panel');
             const idRect = idEl ? idEl.getBoundingClientRect() : null;
             stage.querySelectorAll('.city-row').forEach(function (row) {
@@ -396,7 +459,8 @@
                     return metaIntersects(item.panel.querySelector('.city-meta'), idRect);
                 }));
                 placed.forEach(function (item) {
-                    if (covered) pinMetaTop(item.panel, item.box, shift, item.first, item.last, height);
+                    const cityIndex = Number(item.panel.getAttribute('data-city'));
+                    if (covered || cityIndex === 0 || cityIndex === 1) pinMetaTop(item.panel, item.box, shift, item.first, item.last, height);
                     placeBlurb(item.panel, rect, rect.left + item.left, item.box, shift, item.first, item.last);
                 });
             });
@@ -435,6 +499,7 @@
         });
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(function () {
+                fitKey = '';
                 layout(active, false);
             });
         }
@@ -522,183 +587,49 @@
         });
     }
 
-    function initPanel() {
-        const panel = document.getElementById('home-panel');
-        if (!panel) return;
-        const sheet = document.getElementById('home-panel-sheet');
-        const pdfLink = document.getElementById('panel-book-pdf');
-        const kindleBtn = document.getElementById('panel-book-kindle');
-        const kindleSteps = document.getElementById('panel-book-kindle-steps');
-        const kindleDownload = document.getElementById('panel-book-kindle-download');
-        const booksGrid = document.getElementById('books-grid');
-        let lastTrigger = null;
-        let active = null;
+    function initBooks() {
+        const booksList = document.getElementById('books-list');
+        if (!booksList) return;
 
-        function setPageTitle(name) {
-            const book = bookById(name);
-            const pages = { books: 'Books', predictions: 'Predictions' };
-            const page = document.body.dataset.page;
-            if (book) document.title = book.title + ' - ' + siteContent.author.name;
-            else if (pages[page]) document.title = pages[page] + ' - ' + siteContent.author.name;
-            else document.title = siteContent.author.name;
-        }
-
-        function fillBook(book) {
-            const title = document.getElementById('home-panel-book-title');
-            const year = document.getElementById('panel-book-year');
-            const summary = document.getElementById('panel-book-summary');
-            const coverWrap = document.getElementById('panel-book-cover-wrap');
-            const cover = document.getElementById('panel-book-cover');
-            title.textContent = book.title;
-            year.textContent = book.year;
-            summary.replaceChildren();
-            const paragraph = document.createElement('p');
-            paragraph.textContent = book.summary;
-            summary.appendChild(paragraph);
-            let soon = coverWrap.querySelector('.coming-soon');
-            if (book.coverImage) {
-                cover.style.display = 'block';
-                cover.src = book.coverImage;
-                cover.alt = book.title;
-                coverWrap.classList.remove('coming-soon-cover');
-                if (soon) soon.style.display = 'none';
-            } else {
-                cover.style.display = 'none';
-                cover.removeAttribute('src');
-                cover.alt = '';
-                coverWrap.classList.add('coming-soon-cover');
-                if (!soon) {
-                    soon = document.createElement('div');
-                    soon.className = 'coming-soon';
-                    soon.textContent = 'Coming Soon';
-                    coverWrap.appendChild(soon);
+        booksList.addEventListener('click', function (e) {
+            const pdf = e.target.closest('a.pdf-link[data-pdf]');
+            if (pdf) {
+                const link = pdf.getAttribute('data-pdf');
+                if (!link) {
+                    e.preventDefault();
+                    return;
                 }
-                soon.style.display = 'flex';
-            }
-            if (book.pdfLink && book.coverImage) {
-                pdfLink.style.display = 'inline-block';
-                pdfLink.setAttribute('data-pdf', book.pdfLink);
-            } else {
-                pdfLink.style.display = 'none';
-                pdfLink.removeAttribute('data-pdf');
-            }
-            const kindleFile = book.coverImage ? (book.epubLink || book.pdfLink) : null;
-            kindleSteps.hidden = true;
-            kindleBtn.setAttribute('aria-expanded', 'false');
-            if (kindleFile) {
-                kindleBtn.style.display = 'inline-block';
-                kindleDownload.setAttribute('data-file', kindleFile);
-                kindleDownload.textContent = book.epubLink ? 'Download the EPUB file' : 'Download the PDF file';
-            } else {
-                kindleBtn.style.display = 'none';
-                kindleDownload.removeAttribute('data-file');
-            }
-        }
-
-        function show(book) {
-            fillBook(book);
-            panel.hidden = false;
-            document.body.classList.add('panel-open');
-            sheet.scrollTop = 0;
-            active = book.id;
-            setPageTitle(book.id);
-            const closeBtn = sheet.querySelector('.home-panel-close');
-            if (closeBtn) closeBtn.focus();
-        }
-
-        function hide() {
-            if (panel.hidden) return;
-            panel.hidden = true;
-            document.body.classList.remove('panel-open');
-            active = null;
-            if (lastTrigger) lastTrigger.focus();
-        }
-
-        function close() {
-            if (bookById(location.hash.slice(1))) {
-                history.pushState(null, '', location.pathname + location.search);
-            }
-            hide();
-            setPageTitle('');
-        }
-
-        function sync() {
-            const hash = location.hash.slice(1);
-            const book = bookById(hash);
-            if (book) {
-                if (!lastTrigger && booksGrid) {
-                    lastTrigger = booksGrid.querySelector('a[href="#' + hash + '"]');
-                }
-                show(book);
-            } else if (active) {
-                hide();
-                setPageTitle(hash);
-            } else {
-                setPageTitle(hash);
-            }
-        }
-
-        if (booksGrid) {
-            booksGrid.addEventListener('click', function (e) {
-                const link = e.target.closest('a[href^="#"]');
-                if (link) lastTrigger = link;
-            });
-        }
-
-        panel.addEventListener('click', function (e) {
-            if (e.target.closest('[data-panel-back]') || e.target.closest('[data-close-panel]')) close();
-        });
-
-        document.addEventListener('keydown', function (e) {
-            if (panel.hidden) return;
-            if (e.key === 'Escape') {
-                e.preventDefault();
-                close();
+                openProtected(link, 'Please enter the password to access the PDF:')(e);
                 return;
             }
-            if (e.key !== 'Tab' || !active) return;
-            const focusable = Array.from(sheet.querySelectorAll('a[href], button:not([disabled])')).filter(function (el) {
-                return el.getClientRects().length > 0;
-            });
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (!first || !last) return;
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
-        });
-
-        pdfLink.addEventListener('click', function (e) {
-            const link = pdfLink.getAttribute('data-pdf');
-            if (!link) {
-                e.preventDefault();
+            const download = e.target.closest('a.kindle-download');
+            if (download) {
+                const link = download.getAttribute('data-file');
+                if (!link) {
+                    e.preventDefault();
+                    return;
+                }
+                openProtected(link, 'Please enter the password to download the file:')(e);
                 return;
             }
-            openProtected(link, 'Please enter the password to access the PDF:')(e);
-        });
-
-        kindleBtn.addEventListener('click', function () {
-            const open = kindleSteps.hidden;
-            kindleSteps.hidden = !open;
+            const kindleBtn = e.target.closest('button.kindle-link');
+            if (!kindleBtn) return;
+            const steps = document.getElementById(kindleBtn.getAttribute('aria-controls'));
+            if (!steps) return;
+            const open = steps.hidden;
+            steps.hidden = !open;
             kindleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
 
-        kindleDownload.addEventListener('click', function (e) {
-            const link = kindleDownload.getAttribute('data-file');
-            if (!link) {
-                e.preventDefault();
-                return;
-            }
-            openProtected(link, 'Please enter the password to download the file:')(e);
-        });
+        function revealHash() {
+            const id = location.hash.slice(1);
+            if (!bookById(id)) return;
+            const book = document.getElementById(id);
+            if (book) book.scrollIntoView({ block: 'start' });
+        }
 
-        window.addEventListener('hashchange', sync);
-        window.addEventListener('popstate', sync);
-        sync();
+        window.addEventListener('hashchange', revealHash);
+        revealHash();
     }
 
     function relocateLegacyHash() {
@@ -723,9 +654,9 @@
         }
         if (relocateLegacyHash()) return;
         render();
-        initCityHover();
         initSocial();
-        initPanel();
+        initCityHover();
+        initBooks();
     }
 
     if (document.readyState === 'loading') {
