@@ -39,6 +39,15 @@
         return items.map(function (sentence) { return '<p>' + sentence + '</p>'; }).join('');
     }
 
+    function languageFlag(language) {
+        if (language !== 'France') return '';
+        return '<svg class="book-flag" viewBox="0 0 3 2" role="img" aria-label="France">' +
+            '<rect width="1" height="2" fill="#0055A4"/>' +
+            '<rect x="1" width="1" height="2" fill="#FFFFFF"/>' +
+            '<rect x="2" width="1" height="2" fill="#EF4135"/>' +
+            '</svg>';
+    }
+
     function render() {
         document.querySelectorAll('[data-content="author-name"]').forEach(function (el) {
             if (siteContent.author.name) el.textContent = siteContent.author.name;
@@ -92,25 +101,32 @@
 
         const booksList = document.getElementById('books-list');
         if (booksList) {
-            const order = { book1: 1, book2: 2, book4: 3, book3: 4 };
-            const orderedBooks = siteContent.books.slice().sort(function (a, b) {
-                return (order[a.id] || 99) - (order[b.id] || 99);
-            });
-            booksList.innerHTML = orderedBooks.map(function (book) {
+            const readLabel = function (minutes) {
+                const nearestHour = Math.round(minutes / 60);
+                if (nearestHour >= 1 && Math.abs(minutes - nearestHour * 60) <= 15) {
+                    return '~' + nearestHour + 'h read';
+                }
+                const rounded = Math.max(5, Math.round(minutes / 5) * 5);
+                return '~' + rounded + ' min read';
+            };
+            const coversOnly = siteContent.coversOnly === true;
+            booksList.innerHTML = siteContent.books.map(function (book) {
                 const hasCover = book.coverImage !== null && book.coverImage !== undefined;
                 const coverClass = hasCover ? 'book-cover' : 'book-cover coming-soon-cover';
                 const cover = hasCover
-                    ? '<img src="' + attr(book.coverImage) + '" alt="' + attr(book.title) + '" onerror="this.style.display=\'none\';">'
+                    ? '<img src="' + attr(book.coverImage) + '" alt="' + attr(book.series ? book.series + ', ' + book.title : book.title) + '" onerror="this.style.display=\'none\';">'
                     : '<div class="coming-soon">Coming Soon</div>';
-                const bookObject =
-                    '<div class="book-stage">' +
-                    '<div class="' + coverClass + '">' +
-                    '<div class="book-back" aria-hidden="true"></div>' +
-                    '<div class="book-spine" aria-hidden="true"></div>' +
-                    '<div class="book-pages" aria-hidden="true"></div>' +
-                    '<div class="book-top" aria-hidden="true"></div>' +
-                    '<div class="book-front">' + cover + '</div>' +
-                    '</div></div>';
+                const bookObject = coversOnly
+                    ? '<div class="book-stage book-stage-flat">' +
+                        '<div class="' + coverClass + ' book-cover-flat">' + cover + '</div></div>'
+                    : '<div class="book-stage">' +
+                        '<div class="' + coverClass + '">' +
+                        '<div class="book-back" aria-hidden="true"></div>' +
+                        '<div class="book-spine" aria-hidden="true"></div>' +
+                        '<div class="book-pages" aria-hidden="true"></div>' +
+                        '<div class="book-top" aria-hidden="true"></div>' +
+                        '<div class="book-front">' + cover + '</div>' +
+                        '</div></div>';
                 const kindleFile = hasCover ? (book.epubLink || book.pdfLink || '') : '';
                 const stepsId = 'kindle-steps-' + book.id;
                 const pdf = book.pdfLink && hasCover
@@ -125,22 +141,35 @@
                     : '';
                 const steps = kindleFile
                     ? '<div class="kindle-steps" id="' + stepsId + '" hidden>' +
-                        '<p><strong>Send to your Kindle in 2 quick steps:</strong></p>' +
                         '<ol>' +
-                        '<li><a href="#" class="kindle-download" data-file="' + attr(kindleFile) + '">' +
-                        (book.epubLink ? 'Download the EPUB file' : 'Download the PDF file') +
-                        '</a> to your device.</li>' +
-                        '<li>Open <a href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Amazon\'s Send to Kindle page</a> and drop the file in.</li>' +
+                        '<li>' + (book.epubLink ? 'Download the EPUB file' : 'Download the PDF file') + '</li>' +
+                        '<li>Open <a href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Amazon\'s Send to Kindle page</a> and drop the file in</li>' +
                         '</ol></div>'
+                    : '';
+                const soon = !pdf && !kindle
+                    ? '<button type="button" class="pdf-link coming-soon-link" disabled>Coming soon</button>'
                     : '';
                 return '<article class="book" id="' + attr(book.id) + '">' +
                     '<div class="book-content">' +
                     bookObject +
                     '<div class="book-details">' +
+                    (book.series ? '<p class="book-series">' + text(book.series) + '</p>' : '') +
                     '<h2 class="book-title">' + text(book.title) + '</h2>' +
-                    '<p class="book-year">' + text(book.year) + '</p>' +
-                    '<div class="book-summary"><p>' + text(book.summary) + '</p></div>' +
-                    '<div class="book-actions">' + pdf + kindle + '</div>' +
+                    ((book.genre || book.language || book.pages || book.minutes)
+                        ? '<p class="book-meta">' +
+                            (book.genre ? '<span class="book-genre">' + text(book.genre) + '</span>' : '') +
+                            languageFlag(book.language) +
+                            ((book.pages || book.minutes)
+                                ? '<span class="book-length">' + text([
+                                    book.pages ? book.pages + (book.pages === 1 ? ' page' : ' pages') : '',
+                                    book.minutes ? readLabel(book.minutes) : ''
+                                ].filter(Boolean).join(' · ')) + '</span>'
+                                : '') +
+                            '</p>'
+                        : '') +
+                    '<div class="book-summary"><p>' + book.summary + '</p></div>' +
+                    (book.publication ? '<p class="book-publication">' + text(book.publication) + '</p>' : '') +
+                    '<div class="book-actions">' + pdf + kindle + soon + '</div>' +
                     steps +
                     '</div></div></article>';
             }).join('');
@@ -613,16 +642,6 @@
                     return;
                 }
                 openProtected(link, 'Please enter the password to access the PDF:')(e);
-                return;
-            }
-            const download = e.target.closest('a.kindle-download');
-            if (download) {
-                const link = download.getAttribute('data-file');
-                if (!link) {
-                    e.preventDefault();
-                    return;
-                }
-                openProtected(link, 'Please enter the password to download the file:')(e);
                 return;
             }
             const kindleBtn = e.target.closest('button.kindle-link');

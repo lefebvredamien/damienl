@@ -66,38 +66,76 @@ const siteContent = {
             "<em>Timefall</em> is a standalone short story, and you can find my annual predictions <a href=\"predictions.html\">here</a>.",
         ]
     },
+    coversOnly: true,
     books: [
         {
-            id: "book1",
+            id: "illusion",
+            title: "Only Its Illusion",
+            genre: "Dystopia",
+            publication: "Fall 2026",
+            pages: 26,
+            minutes: 19,
+            summary: "Audrey Hayes has much to be thankful for: a supportive husband, two beautiful children, a stable job, and a love for mathematics. Except that she lives in a world where a new drug has revolutionized learning, traditional careers, and the very fabric of society. What are these puzzling dreams she keeps having, that resemble memories from her childhood? And will she be able to contribute novel research in her disrupted field? With help from a student who has a peculiar gift, she’ll find that those who teach are sometimes those who learn the most.",
+            coverImage: "images/illusion.png"
+        },
+        {
+            id: "timefall",
+            title: "Timefall",
+            genre: "Science fiction",
+            publication: "Summer 2026",
+            pages: 19,
+            minutes: 12,
+            summary: "The only thing more iconic than tech firm Koss is the exclusive retreat they host every year, where executives and celebrities alike discover future products before any press does. This year, the founders unveil their greatest innovation to date. But what starts as a celebration quickly turns into a deadly trap. Sergeant Flynn Westlake finds himself an unlikely savior, desperately trying to outwit an invisible enemy. His most dangerous mission will bring him to the brinks of human intelligence, and of time itself.",
+            pdfLink: "https://drive.google.com/file/d/1-3jhJ3AreUc80ZZHrwbRFj7jXgrHo75F/view?usp=sharing",
+            coverImage: "images/timefall.png"
+        },
+        {
+            id: "lagrange",
+            series: "The Road We Pave",
             title: "Part I: Lagrange",
-            year: "Fall 2024",
+            genre: "Family saga",
+            publication: "Fall 2024",
+            pages: 37,
+            minutes: 32,
             summary: "In the heart of the wealthiest enclave of the French riviera, worlds collide in a fight for power and fame. Parse the non-linear narrative to uncover a tale of ambition, excellence, and betrayal. In the end, the secrets that forged a family dynasty might become its undoing.",
             pdfLink: "https://drive.google.com/file/d/13K6ykUXSPs_n85jSraLu6Hg6-zDNs3Gq/view?usp=sharing",
-            coverImage: "images/image1.png"
+            coverImage: "images/lagrange.png"
         },
         {
-            id: "book2",
+            id: "calantine",
+            series: "The Road We Pave",
             title: "Part II: Calantine",
-            year: "Fall 2025",
+            genre: "Family saga",
+            publication: "Fall 2025",
+            pages: 60,
+            minutes: 53,
             summary: "Get drawn into Courchevel, the luxurious stronghold of the French Alps, where old ties are tested and new ones forged. Follow the tangled paths of power players in a world where loyalty is currency and timing is everything. The game has changed—but the rules remain the same.",
             pdfLink: "https://drive.google.com/file/d/1pvo0TlI1wnr_bNbrMqMKHFC9aezRYjlD/view?usp=sharing",
-            coverImage: "images/image2.png"
+            coverImage: "images/calantine.png"
         },
         {
-            id: "book4",
+            id: "felt",
+            series: "The Road We Pave",
             title: "All that we felt",
-            year: "Winter 2025",
+            genre: "Romance",
+            publication: "Winter 2025",
+            pages: 26,
+            minutes: 19,
             summary: "In the echoing halls of the Conservatoire de Paris, rivalry and desire intertwine in an ambitious wager. Each challenge will push two prodigies to the edge of triumph and heartbreak. In the quiet reckoning, winning the stage may mean losing something far more fragile.",
             pdfLink: "https://drive.google.com/file/d/1nThwrZa401PYfqRcuhhOGzIQqq6uQF6t/view?usp=sharing",
-            coverImage: "images/image4.png"
+            coverImage: "images/felt.png"
         },
         {
-            id: "book3",
-            title: "Timefall",
-            year: "Summer 2026",
-            summary: "A fast-paced puzzle exploring intelligence and humanity, set between the futuristic headquarters of a secretive company and the luxury island of a billionaire.",
-            pdfLink: "https://drive.google.com/file/d/1-3jhJ3AreUc80ZZHrwbRFj7jXgrHo75F/view?usp=sharing",
-            coverImage: "images/image5.png"
+            id: "rideau",
+            title: "Le Rideau Noir",
+            genre: "Thriller",
+            publication: "Spring 2019",
+            pages: 23,
+            minutes: 30,
+            language: "France",
+            summary: "Retrouvez les œuvres iconiques d’Alain Lefebvre dans cette incursion fracassante. Auguste et Solène (<a href=\"https://www.amazon.fr/Lempereur-Alain-Lefebvre/dp/1521704635\" target=\"_blank\" rel=\"noopener\">l’Empereur</a>) s’improvisent en co-équipier avec Albert Lordon (<a href=\"https://www.amazon.fr/gp/product/B0768ZZ8HW?tag=blodalalef-21&amp;linkId=c88419a0c337e782ea70562694b6ad33\" target=\"_blank\" rel=\"noopener\">Affaire classée</a>) pour combattre les spéciaux (<a href=\"https://www.amazon.fr/Perdu-dans-Temps-Rechercher-TransContinum-ebook/dp/B00375LYFU#averageCustomerReviewsAnchor\" target=\"_blank\" rel=\"noopener\">Perdu dans le Temps</a>). Après une évasion de prison et l’arrivée d’un héros mythique à l’EPFL, ils auront une seule chance pour réussir leur plus dangereuse mission : empêcher un virus mortel, le Rideau Noir, de s’abattre sur Londres.",
+            pdfLink: "https://drive.google.com/file/d/1ejxW32RkFpGdZXAQVHqKGdO6I2p7Jmhh/view?usp=sharing",
+            coverImage: "images/rideau.png"
         },
     ],
     predictions: {
@@ -108,13 +146,13 @@ const siteContent = {
             {
                 id: "prediction1",
                 title: "2025",
-                link: "Australia_2025.html",
+                link: "pages/Australia_2025.html",
                 coverImage: "images/2025.jpeg",
             },
             {
                 id: "prediction2",
                 title: "2026",
-                link: "Odyssey_2026.html",
+                link: "pages/Odyssey_2026.html",
                 coverImage: "images/2026.jpeg",
             }
         ]

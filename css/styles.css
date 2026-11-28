@@ -860,8 +860,48 @@ body {
             #d3c6ac 3.1px 3.7px, #eee5d0 3.7px 5.3px);
 }
 
+.shelf .book .book-stage-flat {
+    perspective: none;
+    padding-bottom: 0.25rem;
+}
+
+.shelf .book .book-cover.book-cover-flat {
+    transform: none;
+    transform-style: flat;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.shelf .book .book-cover.book-cover-flat::before,
+.shelf .book .book-cover.book-cover-flat::after {
+    content: none;
+    display: none;
+}
+
+.shelf .book .book-cover.book-cover-flat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
 .shelf .book .book-details {
     min-width: 0;
+}
+
+.shelf .book .book-series {
+    display: block;
+    width: fit-content;
+    font-family: var(--font-display);
+    font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    margin-bottom: 0.15rem;
+    background-image: linear-gradient(90deg, rgba(242, 241, 236, 0.86), #c4a574);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .shelf .book .book-title {
@@ -874,12 +914,53 @@ body {
     line-height: 1.2;
 }
 
-.shelf .book .book-year {
+.shelf .book .book-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.7rem;
+    margin-bottom: 1.5rem;
+}
+
+.shelf .book .book-genre {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #c4a574;
+    border: 1px solid rgba(196, 165, 116, 0.45);
+    border-radius: 999px;
+    padding: 0.2rem 0.55rem;
+    line-height: 1.2;
+}
+
+.shelf .book .book-publication,
+.shelf .book .book-length {
     font-size: 0.85rem;
     color: var(--text-quaternary);
     font-weight: 300;
     letter-spacing: 0.04em;
-    margin-bottom: 1.5rem;
+}
+
+.shelf .book .book-publication {
+    margin-bottom: 2rem;
+}
+
+.shelf .book .book-length {
+    white-space: nowrap;
+}
+
+.shelf .book .book-flag {
+    display: block;
+    width: 1.2rem;
+    height: 0.8rem;
+    flex: none;
+    border-radius: 1px;
+    box-shadow: 0 0 0 1px rgba(242, 241, 236, 0.22);
+}
+
+.shelf .book .book-title + .book-summary {
+    margin-top: 1.1rem;
 }
 
 .shelf .book .book-summary {
@@ -888,6 +969,21 @@ body {
     color: var(--text-secondary);
     margin-bottom: 2rem;
     max-width: 40rem;
+    text-align: justify;
+}
+
+.shelf .book .book-summary:has(+ .book-publication) {
+    margin-bottom: 1.5rem;
+}
+
+.shelf .book .book-summary a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.shelf .book .book-summary a:hover {
+    color: #c4a574;
 }
 
 .shelf .book .book-actions {
@@ -938,6 +1034,15 @@ body {
     box-shadow: inset 0 0 0 1px #c4a574;
 }
 
+.shelf .book .pdf-link.coming-soon-link,
+.shelf .book .pdf-link.coming-soon-link:hover {
+    background: transparent;
+    color: var(--text-quaternary);
+    box-shadow: inset 0 0 0 1px var(--border-color);
+    cursor: default;
+    pointer-events: none;
+}
+
 .shelf .book .kindle-steps {
     margin-top: 1rem;
     padding: 1rem 1.25rem;
@@ -949,13 +1054,8 @@ body {
     color: var(--text-secondary);
 }
 
-.shelf .book .kindle-steps strong {
-    color: var(--text-primary);
-    font-weight: 500;
-}
-
 .shelf .book .kindle-steps ol {
-    margin: 0.5rem 0 0;
+    margin: 0;
     padding-left: 1.25rem;
 }
 
@@ -1119,17 +1219,37 @@ body {
         gap: 1.15rem;
     }
 
+    .shelf .book .book-series {
+        font-size: 0.85rem;
+    }
+
     .shelf .book .book-title {
         font-size: 1.45rem;
     }
 
-    .shelf .book .book-year {
+    .shelf .book .book-meta {
         margin-bottom: 0.85rem;
     }
 
-    .shelf .book .book-summary {
+    .shelf .book .book-title + .book-summary {
+        margin-top: 0.45rem;
+    }
+
+    .shelf .book .book-summary,
+    .shelf .book .book-summary:has(+ .book-publication) {
         font-size: 0.95rem;
         line-height: 1.65;
+    }
+
+    .shelf .book .book-summary {
+        margin-bottom: 1.25rem;
+    }
+
+    .shelf .book .book-summary:has(+ .book-publication) {
+        margin-bottom: 1.15rem;
+    }
+
+    .shelf .book .book-publication {
         margin-bottom: 1.25rem;
     }
 
