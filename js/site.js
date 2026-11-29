@@ -17,6 +17,17 @@
         };
     }
 
+    function sitePath(path) {
+        if (!path || path.charAt(0) !== '/' || location.protocol !== 'file:') return path;
+        const here = location.href.split('#')[0].split('?')[0];
+        const dir = here.slice(0, here.lastIndexOf('/') + 1);
+        const prefix = /\/books\/$/i.test(dir) ? '../' : '';
+        const clean = path.replace(/^\/+/, '');
+        if (clean === '' || clean === 'index.html') return prefix + 'index.html';
+        if (clean === 'books' || clean === 'books/') return prefix + 'books.html';
+        return prefix + clean;
+    }
+
     function bookById(id) {
         if (typeof siteContent === 'undefined' || !siteContent.books) return null;
         return siteContent.books.find(function (book) { return book.id === id; }) || null;
@@ -55,7 +66,7 @@
 
         document.querySelectorAll('[data-content="author-photo"]').forEach(function (el) {
             if (siteContent.author.profileImage) {
-                el.src = siteContent.author.profileImage;
+                el.src = sitePath(siteContent.author.profileImage);
                 el.alt = siteContent.author.name;
             } else {
                 el.style.display = 'none';
@@ -84,7 +95,7 @@
                           '</div>'
                         : '';
                     return '<div class="city-panel" data-city="' + index + '">' +
-                        '<img src="' + city.image + '" alt="' + city.name + '" onerror="this.style.opacity=\'0\'">' +
+                        '<img src="' + sitePath(city.image) + '" alt="' + city.name + '" onerror="this.style.opacity=\'0\'">' +
                         blurb +
                         '<div class="city-meta">' +
                         '<span class="city-name">' + city.name + '</span>' +
@@ -113,8 +124,11 @@
             booksList.innerHTML = siteContent.books.map(function (book) {
                 const hasCover = book.coverImage !== null && book.coverImage !== undefined;
                 const coverClass = hasCover ? 'book-cover' : 'book-cover coming-soon-cover';
+                const coverLabel = book.series ? book.series + ', ' + book.title : book.title;
                 const cover = hasCover
-                    ? '<img src="' + attr(book.coverImage) + '" alt="' + attr(book.series ? book.series + ', ' + book.title : book.title) + '" onerror="this.style.display=\'none\';">'
+                    ? '<button type="button" class="book-cover-button" aria-label="Enlarge ' + attr(coverLabel) + '">' +
+                        '<img src="' + attr(sitePath(book.coverImage)) + '" alt="' + attr(coverLabel) + '" onerror="this.style.display=\'none\';">' +
+                        '</button>'
                     : '<div class="coming-soon">Coming Soon</div>';
                 const bookObject = coversOnly
                     ? '<div class="book-stage book-stage-flat">' +
@@ -155,20 +169,19 @@
                     '<div class="book-details">' +
                     (book.series ? '<p class="book-series">' + text(book.series) + '</p>' : '') +
                     '<h2 class="book-title">' + text(book.title) + '</h2>' +
-                    ((book.genre || book.language || book.pages || book.minutes)
-                        ? '<p class="book-meta">' +
-                            (book.genre ? '<span class="book-genre">' + text(book.genre) + '</span>' : '') +
-                            languageFlag(book.language) +
-                            ((book.pages || book.minutes)
-                                ? '<span class="book-length">' + text([
-                                    book.pages ? book.pages + (book.pages === 1 ? ' page' : ' pages') : '',
-                                    book.minutes ? readLabel(book.minutes) : ''
-                                ].filter(Boolean).join(' · ')) + '</span>'
-                                : '') +
-                            '</p>'
+                    ((book.genre || book.language || book.publication || book.minutes)
+                        ? '<p class="book-meta"><span class="book-length">' +
+                            [
+                                (book.genre || book.language)
+                                    ? '<span>' + (book.genre ? text(book.genre) : '') + languageFlag(book.language) + '</span>'
+                                    : '',
+                                book.publication ? '<span>' + text(book.publication) + '</span>' : '',
+                                book.minutes ? '<span>' + text(readLabel(book.minutes)) + '</span>' : ''
+                            ].filter(Boolean).join('<span class="book-sep" aria-hidden="true">·</span>') +
+                            '</span></p>'
                         : '') +
                     '<div class="book-summary"><p>' + book.summary + '</p></div>' +
-                    (book.publication ? '<p class="book-publication">' + text(book.publication) + '</p>' : '') +
+                    '<button type="button" class="summary-more" hidden aria-expanded="false">Read more</button>' +
                     '<div class="book-actions">' + pdf + kindle + soon + '</div>' +
                     steps +
                     '</div></div></article>';
@@ -181,7 +194,7 @@
                 const hasCover = prediction.coverImage !== null && prediction.coverImage !== undefined;
                 const cursor = prediction.link ? ' style="cursor: pointer;"' : '';
                 const image = hasCover
-                    ? '<img src="' + prediction.coverImage + '" alt="' + prediction.title + '" onerror="this.style.display=\'none\'; this.parentElement.querySelector(\'.coming-soon\').style.display=\'flex\';">'
+                    ? '<img src="' + sitePath(prediction.coverImage) + '" alt="' + prediction.title + '" onerror="this.style.display=\'none\'; this.parentElement.querySelector(\'.coming-soon\').style.display=\'flex\';">'
                     : '';
                 const soon = hasCover
                     ? '<div class="coming-soon" style="display: none;">Coming Soon</div>'
@@ -199,7 +212,7 @@
                 if (!predictionElement) return;
                 const coverElement = predictionElement.querySelector('.prediction-cover');
                 if (coverElement) {
-                    coverElement.addEventListener('click', openProtected(prediction.link, 'Please enter the password to access the prediction:'), true);
+                    coverElement.addEventListener('click', openProtected(sitePath(prediction.link), 'Please enter the password to access the prediction:'), true);
                 }
             });
         }
@@ -633,7 +646,31 @@
         const booksList = document.getElementById('books-list');
         if (!booksList) return;
 
+        const coverDialog = document.createElement('dialog');
+        coverDialog.className = 'cover-lightbox';
+        const coverView = document.createElement('img');
+        coverView.alt = '';
+        coverDialog.appendChild(coverView);
+        document.body.appendChild(coverDialog);
+        coverDialog.addEventListener('click', function () {
+            coverDialog.close();
+        });
+        coverDialog.addEventListener('close', function () {
+            coverView.removeAttribute('src');
+            coverView.alt = '';
+        });
+
         booksList.addEventListener('click', function (e) {
+            const coverButton = e.target.closest('button.book-cover-button');
+            if (coverButton) {
+                const source = coverButton.querySelector('img');
+                const src = source && (source.currentSrc || source.getAttribute('src'));
+                if (!src) return;
+                coverView.src = src;
+                coverView.alt = source.alt || '';
+                if (!coverDialog.open) coverDialog.showModal();
+                return;
+            }
             const pdf = e.target.closest('a.pdf-link[data-pdf]');
             if (pdf) {
                 const link = pdf.getAttribute('data-pdf');
@@ -644,6 +681,16 @@
                 openProtected(link, 'Please enter the password to access the PDF:')(e);
                 return;
             }
+            const more = e.target.closest('button.summary-more');
+            if (more) {
+                const summary = more.previousElementSibling;
+                const open = !summary.classList.contains('is-open');
+                summary.classList.toggle('is-open', open);
+                summary.classList.toggle('is-clipped', !open);
+                more.textContent = open ? 'Read less' : 'Read more';
+                more.setAttribute('aria-expanded', open ? 'true' : 'false');
+                return;
+            }
             const kindleBtn = e.target.closest('button.kindle-link');
             if (!kindleBtn) return;
             const steps = document.getElementById(kindleBtn.getAttribute('aria-controls'));
@@ -652,6 +699,46 @@
             steps.hidden = !open;
             kindleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
+
+        const narrowWindow = window.matchMedia('(max-width: 768px)');
+
+        function fitBlurbs() {
+            const narrow = narrowWindow.matches;
+            booksList.querySelectorAll('.book-summary').forEach(function (summary) {
+                const more = summary.nextElementSibling;
+                if (!more || !more.classList.contains('summary-more')) return;
+                if (!narrow) {
+                    summary.classList.remove('is-clipped', 'is-open');
+                    more.hidden = true;
+                    more.textContent = 'Read more';
+                    more.setAttribute('aria-expanded', 'false');
+                    return;
+                }
+                if (summary.classList.contains('is-open')) {
+                    summary.classList.remove('is-clipped');
+                    more.hidden = false;
+                    more.textContent = 'Read less';
+                    more.setAttribute('aria-expanded', 'true');
+                    return;
+                }
+                summary.classList.add('is-clipped');
+                const text = summary.querySelector('p');
+                const overflows = text.scrollHeight > text.clientHeight + 1;
+                more.hidden = !overflows;
+                more.textContent = 'Read more';
+                more.setAttribute('aria-expanded', 'false');
+                if (!overflows) summary.classList.remove('is-clipped');
+            });
+        }
+
+        fitBlurbs();
+        window.addEventListener('resize', fitBlurbs);
+        if (typeof narrowWindow.addEventListener === 'function') {
+            narrowWindow.addEventListener('change', fitBlurbs);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fitBlurbs);
+        }
 
         function revealHash() {
             const id = location.hash.slice(1);
@@ -667,13 +754,13 @@
     function relocateLegacyHash() {
         if (document.body.dataset.page !== 'landing') return false;
         const hash = location.hash.slice(1);
-        const pages = { books: '/books', predictions: 'predictions.html' };
+        const pages = { books: sitePath('/books'), predictions: 'predictions.html' };
         if (pages[hash]) {
             location.replace(pages[hash]);
             return true;
         }
         if (bookById(hash)) {
-            location.replace('/books#' + hash);
+            location.replace(sitePath('/books') + '#' + hash);
             return true;
         }
         return false;
@@ -683,6 +770,11 @@
         if (typeof siteContent === 'undefined') {
             console.error('content.js not loaded');
             return;
+        }
+        if (location.protocol === 'file:') {
+            document.querySelectorAll('a[href^="/"]').forEach(function (link) {
+                link.setAttribute('href', sitePath(link.getAttribute('href')));
+            });
         }
         if (relocateLegacyHash()) return;
         render();
