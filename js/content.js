@@ -63,7 +63,7 @@ const siteContent = {
     trilogy: {
         description: ["<em>The Road We Pave</em> is a collection of short stories following resourceful characters throughout Europe.",
             "Parts I and II flow chronologically; <em>All that we felt</em> is a prequel spinoff.",
-            "<em>Timefall</em> is a standalone short story, and you can find my annual predictions <a href=\"/predictions.html\">here</a>.",
+            "<em>Timefall</em> is a standalone short story, and you can find my annual predictions <a href=\"/predictions\">here</a>.",
         ]
     },
     coversOnly: true,
@@ -146,13 +146,13 @@ const siteContent = {
             {
                 id: "prediction1",
                 title: "2025",
-                link: "/pages/Australia_2025.html",
+                link: "/predictions/2025",
                 coverImage: "/images/2025.jpeg",
             },
             {
                 id: "prediction2",
                 title: "2026",
-                link: "/pages/Odyssey_2026.html",
+                link: "/predictions/2026",
                 coverImage: "/images/2026.jpeg",
             }
         ]

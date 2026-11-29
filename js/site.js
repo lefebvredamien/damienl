@@ -1,4 +1,13 @@
 (function () {
+    if (location.protocol !== 'file:' && /\.html?$/i.test(location.pathname)) {
+        var cleanPath = location.pathname.replace(/\/index\.html?$/i, '').replace(/\.html?$/i, '');
+        if (cleanPath === '' || cleanPath === '/index') cleanPath = '/';
+        if (cleanPath !== location.pathname) {
+            location.replace(cleanPath + location.search + location.hash);
+            return;
+        }
+    }
+
     function getPassword() {
         return String.fromCharCode(77, 111, 110, 97, 99, 111);
     }
@@ -17,15 +26,34 @@
         };
     }
 
+    function filePrefix() {
+        const path = decodeURIComponent(location.pathname).replace(/\\/g, '/').toLowerCase();
+        const markers = ['/books/', '/predictions/', '/pages/', '/archive/'];
+        let best = -1;
+        markers.forEach(function (marker) {
+            const index = path.lastIndexOf(marker);
+            if (index > best) best = index;
+        });
+        if (best === -1) return '';
+        const depth = path.slice(best).split('/').length - 2;
+        if (depth < 1) return '';
+        return new Array(depth + 1).join('../');
+    }
+
+    function fileTarget(clean) {
+        const key = clean.replace(/\/+$/, '');
+        if (key === '' || key === 'index.html') return 'index.html';
+        if (/\.[a-z0-9]+$/i.test(key)) return clean;
+        if (key.indexOf('/') === -1) return key + '.html';
+        return key + '/index.html';
+    }
+
     function sitePath(path) {
         if (!path || path.charAt(0) !== '/' || location.protocol !== 'file:') return path;
-        const here = location.href.split('#')[0].split('?')[0];
-        const dir = here.slice(0, here.lastIndexOf('/') + 1);
-        const prefix = /\/books\/$/i.test(dir) ? '../' : '';
-        const clean = path.replace(/^\/+/, '');
-        if (clean === '' || clean === 'index.html') return prefix + 'index.html';
-        if (clean === 'books' || clean === 'books/') return prefix + 'books.html';
-        return prefix + clean;
+        const hashAt = path.indexOf('#');
+        const route = hashAt === -1 ? path : path.slice(0, hashAt);
+        const hash = hashAt === -1 ? '' : path.slice(hashAt);
+        return filePrefix() + fileTarget(route.replace(/^\/+/, '')) + hash;
     }
 
     function bookById(id) {
@@ -754,7 +782,7 @@
     function relocateLegacyHash() {
         if (document.body.dataset.page !== 'landing') return false;
         const hash = location.hash.slice(1);
-        const pages = { books: sitePath('/books'), predictions: 'predictions.html' };
+        const pages = { books: sitePath('/books'), predictions: sitePath('/predictions') };
         if (pages[hash]) {
             location.replace(pages[hash]);
             return true;
@@ -771,13 +799,13 @@
             console.error('content.js not loaded');
             return;
         }
+        if (relocateLegacyHash()) return;
+        render();
         if (location.protocol === 'file:') {
             document.querySelectorAll('a[href^="/"]').forEach(function (link) {
                 link.setAttribute('href', sitePath(link.getAttribute('href')));
             });
         }
-        if (relocateLegacyHash()) return;
-        render();
         initSocial();
         initCityHover();
         initBooks();
