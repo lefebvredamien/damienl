@@ -667,13 +667,13 @@
     function relocateLegacyHash() {
         if (document.body.dataset.page !== 'landing') return false;
         const hash = location.hash.slice(1);
-        const pages = { books: 'books.html', predictions: 'predictions.html' };
+        const pages = { books: '/books', predictions: 'predictions.html' };
         if (pages[hash]) {
             location.replace(pages[hash]);
             return true;
         }
         if (bookById(hash)) {
-            location.replace('books.html#' + hash);
+            location.replace('/books#' + hash);
             return true;
         }
         return false;
