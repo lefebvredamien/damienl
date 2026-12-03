@@ -936,10 +936,10 @@ body {
 
 .shelf .book .book-flag {
     display: inline-block;
-    width: 1.2rem;
-    height: 0.8rem;
-    vertical-align: -0.1em;
-    margin: 0 0.15rem;
+    width: 0.78em;
+    height: 0.52em;
+    margin-left: 0.38em;
+    vertical-align: 0.04em;
     border-radius: 1px;
     box-shadow: 0 0 0 1px rgba(242, 241, 236, 0.22);
 }

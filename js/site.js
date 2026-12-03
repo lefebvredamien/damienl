@@ -196,13 +196,11 @@
                     bookObject +
                     '<div class="book-details">' +
                     (book.series ? '<p class="book-series">' + text(book.series) + '</p>' : '') +
-                    '<h2 class="book-title">' + text(book.title) + '</h2>' +
-                    ((book.genre || book.language || book.publication || book.minutes)
+                    '<h2 class="book-title">' + text(book.title) + languageFlag(book.language) + '</h2>' +
+                    ((book.genre || book.publication || book.minutes)
                         ? '<p class="book-meta"><span class="book-length">' +
                             [
-                                (book.genre || book.language)
-                                    ? '<span>' + (book.genre ? text(book.genre) : '') + languageFlag(book.language) + '</span>'
-                                    : '',
+                                book.genre ? '<span>' + text(book.genre) + '</span>' : '',
                                 book.publication ? '<span>' + text(book.publication) + '</span>' : '',
                                 book.minutes ? '<span>' + text(readLabel(book.minutes)) + '</span>' : ''
                             ].filter(Boolean).join('<span class="book-sep" aria-hidden="true">·</span>') +
