@@ -28,7 +28,7 @@
 
     function filePrefix() {
         const path = decodeURIComponent(location.pathname).replace(/\\/g, '/').toLowerCase();
-        const markers = ['/books/', '/predictions/', '/pages/', '/archive/'];
+        const markers = ['/books/', '/pages/', '/archive/'];
         let best = -1;
         markers.forEach(function (marker) {
             const index = path.lastIndexOf(marker);
@@ -72,12 +72,6 @@
         return text(value).replace(/"/g, '&quot;');
     }
 
-    function paragraphs(value) {
-        if (!value) return '';
-        const items = Array.isArray(value) ? value : [value];
-        return items.map(function (sentence) { return '<p>' + sentence + '</p>'; }).join('');
-    }
-
     function languageFlag(language) {
         if (language !== 'France') return '';
         return '<svg class="book-flag" viewBox="0 0 3 2" role="img" aria-label="France">' +
@@ -108,18 +102,11 @@
                 return '<div class="city-row">' + indexes.map(function (index) {
                     const city = siteContent.author.cities[index];
                     if (!city) return '';
-                    const years = city.years ? '<span class="city-years">' + city.years + '</span>' : '';
-                    const favoriteLabels = { restaurant: 'Favorite restaurant', run: 'Favorite run', museum: 'Favorite museum' };
-                    const favorites = city.favorites
-                        ? '<div class="city-favorites">' + ['restaurant', 'run', 'museum'].map(function (key) {
-                            if (!city.favorites[key]) return '';
-                            return '<p class="city-fav"><span class="city-fav-label">' + favoriteLabels[key] + '</span>' + text(city.favorites[key]) + '</p>';
-                        }).join('') + '</div>'
-                        : '';
-                    const blurb = (city.blurb || favorites)
+                    const years = city.years ? '<span class="city-years">' + text(city.years) + '</span>' : '';
+                    const blurb = (city.blurb || years)
                         ? '<div class="city-blurb">' +
                             (city.blurb ? '<p class="city-blurb-line">' + text(city.blurb) + '</p>' : '') +
-                            favorites +
+                            years +
                           '</div>'
                         : '';
                     return '<div class="city-panel" data-city="' + index + '">' +
@@ -127,15 +114,9 @@
                         blurb +
                         '<div class="city-meta">' +
                         '<span class="city-name">' + city.name + '</span>' +
-                        years +
                         '</div></div>';
                 }).join('') + '</div>';
             }).join('');
-        }
-
-        const predictionsBlurb = document.getElementById('predictions-blurb');
-        if (predictionsBlurb && siteContent.predictions) {
-            predictionsBlurb.innerHTML = paragraphs(siteContent.predictions.description);
         }
 
         const booksList = document.getElementById('books-list');
@@ -176,7 +157,7 @@
                         '<svg class="pdf-lock" viewBox="0 0 16 16" aria-hidden="true">' +
                         '<rect x="3.2" y="7" width="9.6" height="6.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
                         '<path d="M5.3 7V5.1a2.7 2.7 0 0 1 5.4 0V7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
-                        '</svg>Read PDF</a>'
+                        '</svg>Get PDF</a>'
                     : '';
                 const kindle = kindleFile
                     ? '<button type="button" class="pdf-link kindle-link" aria-expanded="false" aria-controls="' + stepsId + '">Send to Kindle</button>'
@@ -212,35 +193,6 @@
                     steps +
                     '</div></div></article>';
             }).join('');
-        }
-
-        const predictionsGrid = document.getElementById('predictions-grid');
-        if (predictionsGrid && siteContent.predictions && siteContent.predictions.list) {
-            predictionsGrid.innerHTML = siteContent.predictions.list.map(function (prediction) {
-                const hasCover = prediction.coverImage !== null && prediction.coverImage !== undefined;
-                const cursor = prediction.link ? ' style="cursor: pointer;"' : '';
-                const image = hasCover
-                    ? '<img src="' + sitePath(prediction.coverImage) + '" alt="' + prediction.title + '" onerror="this.style.display=\'none\'; this.parentElement.querySelector(\'.coming-soon\').style.display=\'flex\';">'
-                    : '';
-                const soon = hasCover
-                    ? '<div class="coming-soon" style="display: none;">Coming Soon</div>'
-                    : '<div class="coming-soon">Coming Soon</div>';
-                const year = prediction.year ? '<p class="prediction-year">' + prediction.year + '</p>' : '';
-                return '<div class="prediction" data-prediction-id="' + prediction.id + '">' +
-                    '<div class="prediction-cover"' + cursor + '>' + image + soon + '</div>' +
-                    '<div class="prediction-info"><h2 class="prediction-title">' + prediction.title + '</h2>' + year + '</div>' +
-                    '</div>';
-            }).join('');
-
-            siteContent.predictions.list.forEach(function (prediction) {
-                if (!prediction.link) return;
-                const predictionElement = predictionsGrid.querySelector('[data-prediction-id="' + prediction.id + '"]');
-                if (!predictionElement) return;
-                const coverElement = predictionElement.querySelector('.prediction-cover');
-                if (coverElement) {
-                    coverElement.addEventListener('click', openProtected(sitePath(prediction.link), 'Please enter the password to access the prediction:'), true);
-                }
-            });
         }
 
     }
@@ -366,7 +318,7 @@
 
         function metaIntersects(meta, idRect) {
             if (!meta || !idRect) return false;
-            return Array.prototype.some.call(meta.querySelectorAll('.city-name, .city-years'), function (node) {
+            return Array.prototype.some.call(meta.querySelectorAll('.city-name'), function (node) {
                 const r = node.getBoundingClientRect();
                 if (!r.width || !r.height) return false;
                 return r.top < idRect.bottom - 4 &&
@@ -420,14 +372,7 @@
             }
             const panel = stage.querySelector('.city-panel[data-city="' + index + '"]');
             const blurb = panel && panel.querySelector('.city-blurb');
-            const idEl = document.querySelector('.identity-panel');
-            const idRect = idEl ? idEl.getBoundingClientRect() : null;
-            const rowRect = panel ? panel.closest('.city-row').getBoundingClientRect() : null;
             if (!blurb) {
-                closeDetail();
-                return;
-            }
-            if (detailCity !== index && (!rowRect || !blurbHidden(blurb, idRect, rowRect))) {
                 closeDetail();
                 return;
             }
@@ -439,14 +384,6 @@
             slot.classList.add('is-open');
             slot.setAttribute('aria-hidden', 'false');
             if (back) back.disabled = false;
-        }
-
-        function blurbHidden(blurb, idRect, rowRect) {
-            const r = blurb.getBoundingClientRect();
-            if (!r.width || !r.height) return false;
-            const covers = idRect && r.top < idRect.bottom - 2 && r.bottom > idRect.top + 2 && r.left < idRect.right - 2 && r.right > idRect.left + 2;
-            const clipped = r.bottom > rowRect.bottom + 1 || r.top < rowRect.top - 1;
-            return !!(covers || clipped);
         }
 
         let fitKey = '';
@@ -780,7 +717,7 @@
     function relocateLegacyHash() {
         if (document.body.dataset.page !== 'landing') return false;
         const hash = location.hash.slice(1);
-        const pages = { books: sitePath('/books'), predictions: sitePath('/predictions') };
+        const pages = { books: sitePath('/books') };
         if (pages[hash]) {
             location.replace(pages[hash]);
             return true;
