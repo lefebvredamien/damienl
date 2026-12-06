@@ -169,8 +169,16 @@
                         '<li>Open <a href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener">Amazon\'s Send to Kindle page</a> and drop the file in</li>' +
                         '</ol></div>'
                     : '';
-                const soon = !pdf && !kindle
+                const preorder = !pdf && !kindle && book.preorderLabel
+                    ? (book.preorderLink
+                        ? '<a class="pdf-link" href="' + attr(book.preorderLink) + '" target="_blank" rel="noopener">' + text(book.preorderLabel) + '</a>'
+                        : '<span class="pdf-link preorder-link">' + text(book.preorderLabel) + '</span>')
+                    : '';
+                const soon = !pdf && !kindle && !preorder
                     ? '<button type="button" class="pdf-link coming-soon-link" disabled>Coming soon</button>'
+                    : '';
+                const chip = book.releaseChip
+                    ? '<span class="release-chip">' + text(book.releaseChip) + '</span>'
                     : '';
                 return '<article class="book" id="' + attr(book.id) + '">' +
                     '<div class="book-content">' +
@@ -189,7 +197,7 @@
                         : '') +
                     '<div class="book-summary"><p>' + book.summary + '</p></div>' +
                     '<button type="button" class="summary-more" hidden aria-expanded="false">Read more</button>' +
-                    '<div class="book-actions">' + pdf + kindle + soon + '</div>' +
+                    '<div class="book-actions">' + pdf + kindle + preorder + soon + chip + '</div>' +
                     steps +
                     '</div></div></article>';
             }).join('');

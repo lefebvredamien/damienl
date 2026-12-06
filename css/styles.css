@@ -942,6 +942,7 @@ body {
 .shelf .book .book-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.75rem;
 }
 
@@ -985,6 +986,24 @@ body {
     background: transparent;
     color: #c4a574;
     box-shadow: inset 0 0 0 1px #c4a574;
+}
+
+.shelf .book .pdf-link.preorder-link {
+    cursor: default;
+}
+
+.shelf .book .release-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(196, 165, 116, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(196, 165, 116, 0.45);
+    color: #c4a574;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
 }
 
 .shelf .book .pdf-link.coming-soon-link,

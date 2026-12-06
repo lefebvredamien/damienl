@@ -44,27 +44,6 @@ const siteContent = {
     coversOnly: true,
     books: [
         {
-            id: "illusion",
-            title: "Only Its Illusion",
-            genre: "Dystopia",
-            publication: "Fall 2026",
-            pages: 26,
-            minutes: 19,
-            summary: "Audrey Hayes has much to be thankful for: a supportive husband, two beautiful children, a stable job, and a love for mathematics. Except that she lives in a world where a new drug has revolutionized learning, traditional careers, and the very fabric of society. What are these puzzling dreams she keeps having, that resemble memories from her childhood? And will she be able to contribute novel research in her disrupted field? With help from a student who has a peculiar gift, she’ll find that those who teach are sometimes those who learn the most.",
-            coverImage: "/images/illusion.webp"
-        },
-        {
-            id: "timefall",
-            title: "Timefall",
-            genre: "Science fiction",
-            publication: "Summer 2026",
-            pages: 19,
-            minutes: 12,
-            summary: "The only thing more iconic than tech firm Koss is the exclusive retreat they host every year, where executives and celebrities alike discover future products before any press does. This year, the founders unveil their greatest innovation to date. But what starts as a celebration quickly turns into a deadly trap. Sergeant Flynn Westlake finds himself an unlikely savior, desperately trying to outwit an invisible enemy. His most dangerous mission will bring him to the brinks of human intelligence, and of time itself.",
-            pdfLink: "https://drive.google.com/file/d/1-3jhJ3AreUc80ZZHrwbRFj7jXgrHo75F/view?usp=sharing",
-            coverImage: "/images/timefall.webp"
-        },
-        {
             id: "lagrange",
             series: "The Road We Pave",
             title: "Part I: Lagrange",
@@ -99,6 +78,29 @@ const siteContent = {
             summary: "The first year at the Conservatoire de Paris can be thrilling and demanding, and Lily already has enough on her plate when she meets the arrogant yet charismatic Paul. He challenges her into an ambitious wager: can either of them win First Prize in their class? The two young prodigies will push each other to the edge of triumph and heartbreak. In the end, winning the wager may mean losing something far more precious.",
             pdfLink: "https://drive.google.com/file/d/1nThwrZa401PYfqRcuhhOGzIQqq6uQF6t/view?usp=sharing",
             coverImage: "/images/felt.webp"
+        },
+        {
+            id: "illusion",
+            title: "Only Its Illusion",
+            genre: "Dystopia",
+            publication: "January 18, 2027",
+            preorderLabel: "Pre-Order Now",
+            releaseChip: "Releases January 18, 2027",
+            pages: 26,
+            minutes: 19,
+            summary: "Audrey Hayes has much to be thankful for: a supportive husband, two beautiful children, a stable job, and a love for mathematics. Except that she lives in a world where a new drug has revolutionized learning, traditional careers, and the very fabric of society. What are these puzzling dreams she keeps having, that resemble memories from her childhood? And will she be able to contribute novel research in her disrupted field? With help from a student who has a peculiar gift, she’ll find that those who teach are sometimes those who learn the most.",
+            coverImage: "/images/illusion.webp"
+        },
+        {
+            id: "timefall",
+            title: "Timefall",
+            genre: "Science fiction",
+            publication: "Summer 2026",
+            pages: 19,
+            minutes: 12,
+            summary: "The only thing more iconic than tech firm Koss is the exclusive retreat they host every year, where executives and celebrities alike discover future products before any press does. This year, the founders unveil their greatest innovation to date. But what starts as a celebration quickly turns into a deadly trap. Sergeant Flynn Westlake finds himself an unlikely savior, desperately trying to outwit an invisible enemy. His most dangerous mission will bring him to the brinks of human intelligence, and of time itself.",
+            pdfLink: "https://drive.google.com/file/d/1-3jhJ3AreUc80ZZHrwbRFj7jXgrHo75F/view?usp=sharing",
+            coverImage: "/images/timefall.webp"
         },
         {
             id: "rideau",
