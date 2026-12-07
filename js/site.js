@@ -111,9 +111,9 @@
                         : '';
                     return '<div class="city-panel" data-city="' + index + '">' +
                         '<img src="' + sitePath(city.image) + '" alt="' + city.name + '" onerror="this.style.opacity=\'0\'">' +
-                        blurb +
                         '<div class="city-meta">' +
                         '<span class="city-name">' + city.name + '</span>' +
+                        blurb +
                         '</div></div>';
                 }).join('') + '</div>';
             }).join('');
@@ -273,57 +273,6 @@
             return shares;
         }
 
-        function placeBlurb(panel, rowRect, panelLeft, box, shift, first, last) {
-            const blurb = panel.querySelector('.city-blurb');
-            if (!blurb) return;
-            const idEl = document.querySelector('.identity-panel');
-            const idRect = idEl ? idEl.getBoundingClientRect() : null;
-            const gutter = 14;
-            let x0 = panelLeft + (first ? 0 : shift / 2) + gutter;
-            let x1 = panelLeft + box - (last ? 0 : shift / 2) - gutter;
-            const pockets = [];
-            const coversRow = idRect && idRect.bottom > rowRect.top + 4 && idRect.top < rowRect.bottom - 4;
-            if (coversRow && idRect.left < x1 && idRect.right > x0) {
-                if (idRect.left - gutter - x0 >= 150) pockets.push([x0, idRect.left - gutter]);
-                if (x1 - (idRect.right + gutter) >= 150) pockets.push([idRect.right + gutter, x1]);
-            } else if (x1 - x0 >= 80) {
-                pockets.push([x0, x1]);
-            }
-            if (pockets.length) {
-                pockets.sort(function (a, b) { return (b[1] - b[0]) - (a[1] - a[0]); });
-                const span = pockets[0];
-                const spanW = span[1] - span[0];
-                const column = Math.min(spanW, 440);
-                blurb.style.left = (span[0] + (spanW - column) / 2 - panelLeft) + 'px';
-                blurb.style.width = column + 'px';
-                blurb.style.right = 'auto';
-                blurb.style.top = '50%';
-                blurb.style.bottom = 'auto';
-                blurb.classList.remove('is-band');
-                return;
-            }
-            const meta = panel.querySelector('.city-meta');
-            const metaRect = meta ? meta.getBoundingClientRect() : null;
-            const metaH = metaRect ? metaRect.height : 72;
-            const metaTop = metaRect ? metaRect.top - rowRect.top : rowRect.height - metaH;
-            const above = idRect ? idRect.top - rowRect.top : rowRect.height;
-            const below = idRect ? rowRect.bottom - idRect.bottom - (metaTop > rowRect.height / 2 ? metaH : 0) : 0;
-            blurb.style.left = Math.max(gutter, x0 - panelLeft) + 'px';
-            blurb.style.width = Math.max(40, x1 - x0) + 'px';
-            blurb.style.right = 'auto';
-            blurb.classList.add('is-band');
-            if (metaTop < rowRect.height / 2) {
-                blurb.style.top = (metaTop + metaH + 10) + 'px';
-                blurb.style.bottom = 'auto';
-            } else if (below > above) {
-                blurb.style.top = 'auto';
-                blurb.style.bottom = (metaH + 10) + 'px';
-            } else {
-                blurb.style.top = '0.85rem';
-                blurb.style.bottom = 'auto';
-            }
-        }
-
         function metaIntersects(meta, idRect) {
             if (!meta || !idRect) return false;
             return Array.prototype.some.call(meta.querySelectorAll('.city-name'), function (node) {
@@ -351,7 +300,9 @@
             const meta = panel.querySelector('.city-meta');
             if (!meta) return;
             panel.classList.add('meta-top');
-            const band = meta.offsetHeight || 72;
+            const blurb = panel.querySelector('.city-blurb');
+            const blurbH = blurb ? blurb.offsetHeight : 0;
+            const band = Math.max(meta.offsetHeight || 72, blurbH + 28);
             const pad = 4;
             const insetLeft = (first ? 0 : shift) + pad;
             const insetRight = (last ? 0 : shift * Math.min(1, band / height)) + pad;
@@ -401,7 +352,7 @@
             if (!panel) return;
             const open = landing.classList.contains('detail-open');
             const available = landing.clientHeight;
-            const key = (open ? '1' : '0') + ':' + available;
+            const key = (open ? '1' : '0') + ':' + landing.clientWidth + ':' + available;
             if (key === fitKey) return;
             if (open) {
                 panel.style.removeProperty('--card-fit');
@@ -487,7 +438,6 @@
                 placed.forEach(function (item) {
                     const cityIndex = Number(item.panel.getAttribute('data-city'));
                     if (covered || cityIndex === 0 || cityIndex === 1) pinMetaTop(item.panel, item.box, shift, item.first, item.last, height);
-                    placeBlurb(item.panel, rect, rect.left + item.left, item.box, shift, item.first, item.last);
                 });
             });
             syncIdentityDetail(index);

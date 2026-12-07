@@ -83,24 +83,25 @@ body {
 }
 
 .identity-panel {
+    --card-basis: clamp(8px, calc((1.05vw + 1.55dvh) / 2), 22px);
     container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: calc(0.85rem * var(--card-fit, 1));
-    width: min(30rem, calc(100% - 1rem));
+    gap: calc(var(--card-basis) * 0.94 * var(--card-fit, 1));
+    width: min(calc(100% - 1rem), calc(var(--card-basis) * 33 * var(--card-fit, 1)));
     min-width: 0;
-    padding: calc(1.85rem * var(--card-fit, 1)) 1.75rem calc(1.55rem * var(--card-fit, 1));
+    padding: calc(var(--card-basis) * 2.04 * var(--card-fit, 1)) calc(var(--card-basis) * 1.93 * var(--card-fit, 1)) calc(var(--card-basis) * 1.71 * var(--card-fit, 1));
     background: var(--bg-primary);
     border: 1px solid rgba(242, 241, 236, 0.14);
-    border-radius: calc(18px * var(--card-fit, 1));
+    border-radius: calc(var(--card-basis) * 1.24 * var(--card-fit, 1));
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
     pointer-events: auto;
 }
 
 .landing-identity .profile-orb {
-    margin-bottom: calc(0.15rem * var(--card-fit, 1));
+    margin-bottom: calc(var(--card-basis) * 0.17 * var(--card-fit, 1));
     pointer-events: auto;
 }
 
@@ -212,6 +213,7 @@ body {
     font-weight: 400;
     letter-spacing: -0.02em;
     color: #f2f1ec;
+    transition: opacity 0.45s var(--ease);
 }
 
 .city-years {
@@ -227,15 +229,17 @@ body {
 .city-blurb {
     position: absolute;
     z-index: 2;
-    left: calc(var(--shift) / 2);
-    right: calc(var(--shift) / 2);
-    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: calc(1.1rem - 1.85rem);
+    width: max-content;
+    max-width: calc(100% - 1.5rem);
     margin: 0;
-    padding: 1.4rem 0.85rem;
+    padding: 1.85rem 1.25rem;
+    transform: translateX(-50%);
     text-align: center;
     pointer-events: none;
     opacity: 0;
-    transform: translateY(calc(-50% + 10px));
     font-size: clamp(1.05rem, 1.45vw, 1.45rem);
     font-weight: 300;
     line-height: 1.45;
@@ -243,45 +247,32 @@ body {
     text-transform: none;
     color: rgba(242, 241, 236, 0.94);
     text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
-    background: radial-gradient(ellipse at center, rgba(17, 17, 16, 0.62) 0%, rgba(17, 17, 16, 0.28) 48%, transparent 72%);
-    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+    transition: opacity 0.45s var(--ease);
 }
 
-.city-panel:first-child .city-blurb {
-    left: 0;
-    right: calc(var(--shift) / 2);
+.city-blurb::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: 240%;
+    height: 230%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse 38% 36% at center,
+        rgba(0, 0, 0, 0.92) 0%,
+        rgba(0, 0, 0, 0.78) 34%,
+        rgba(0, 0, 0, 0.4) 58%,
+        rgba(0, 0, 0, 0.12) 78%,
+        rgba(0, 0, 0, 0) 100%
+    );
 }
 
-.city-panel:last-child .city-blurb {
-    left: calc(var(--shift) / 2);
-    right: 0;
-}
-
-@media (min-width: 769px) {
-    .city-blurb {
-        padding: 1.85rem 1.25rem;
-        background: none;
-    }
-
-    .city-blurb::before {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        left: 50%;
-        top: 50%;
-        width: 240%;
-        height: 230%;
-        transform: translate(-50%, -50%);
-        pointer-events: none;
-        background: radial-gradient(
-            ellipse 38% 36% at center,
-            rgba(0, 0, 0, 0.92) 0%,
-            rgba(0, 0, 0, 0.78) 34%,
-            rgba(0, 0, 0, 0.4) 58%,
-            rgba(0, 0, 0, 0.12) 78%,
-            rgba(0, 0, 0, 0) 100%
-        );
-    }
+.city-panel.meta-top .city-blurb {
+    top: calc(max(0.7rem, env(safe-area-inset-top)) - 1.85rem);
+    bottom: auto;
 }
 
 .city-panel.meta-top::after {
@@ -295,20 +286,19 @@ body {
     padding-bottom: 0.45rem;
 }
 
-.city-panel.meta-top .city-name {
+.city-panel.meta-top .city-name,
+.city-panel.meta-top .city-blurb {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 2px 14px rgba(0, 0, 0, 0.85);
+}
+
+.city-panel:hover .city-name,
+.city-panel.is-active .city-name {
+    opacity: 0;
 }
 
 .city-panel:hover .city-blurb,
 .city-panel.is-active .city-blurb {
     opacity: 1;
-    transform: translateY(-50%);
-}
-
-.city-blurb.is-band,
-.city-panel:hover .city-blurb.is-band,
-.city-panel.is-active .city-blurb.is-band {
-    transform: none;
 }
 
 .identity-name {
@@ -357,7 +347,7 @@ body {
     border: 0;
     background: none;
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: calc(var(--card-basis, 14.5px) * 0.83 * var(--card-fit, 1));
     font-weight: 400;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -381,7 +371,7 @@ body {
 
 .identity-detail .city-blurb-line {
     margin: 0;
-    font-size: 1rem;
+    font-size: calc(var(--card-basis, 14.5px) * 1.1 * var(--card-fit, 1));
     font-weight: 300;
     line-height: 1.4;
     color: rgba(242, 241, 236, 0.94);
@@ -389,7 +379,7 @@ body {
 
 .identity-detail .city-years {
     margin-top: 0.55rem;
-    font-size: 0.72rem;
+    font-size: calc(var(--card-basis, 14.5px) * 0.79 * var(--card-fit, 1));
 }
 
 .landing.detail-open .city-panel.is-active .city-blurb,
@@ -408,8 +398,9 @@ body {
 
 .profile-orb {
     position: relative;
-    width: calc(clamp(148px, 18vw, 210px) * var(--card-fit, 1));
-    height: calc(clamp(148px, 18vw, 210px) * var(--card-fit, 1));
+    width: min(70cqi, calc(var(--card-basis, 14.5px) * 14.45 * var(--card-fit, 1)));
+    height: auto;
+    aspect-ratio: 1;
     margin-bottom: 0.35rem;
     border-radius: 50%;
     overflow: visible;
@@ -470,7 +461,7 @@ body {
 .home-brand {
     min-width: 0;
     font-family: var(--font-display);
-    font-size: min(3.4rem, 12.4cqi, max(1.5rem, 5.5vw));
+    font-size: min(12.4cqi, calc(var(--card-basis, 14.5px) * 3.74 * var(--card-fit, 1)));
     font-weight: 400;
     line-height: 1.1;
     letter-spacing: -0.03em;
@@ -482,7 +473,7 @@ body {
 .identity-nav {
     display: flex;
     justify-content: center;
-    gap: calc(1.15rem * max(0.8, var(--card-fit, 1)));
+    gap: calc(var(--card-basis, 14.5px) * 1.27 * var(--card-fit, 1));
 }
 
 .identity-nav a,
@@ -497,7 +488,7 @@ body {
 }
 
 .identity-nav a {
-    font-size: calc(1.2rem * max(0.8, var(--card-fit, 1)));
+    font-size: max(0.85rem, calc(var(--card-basis, 14.5px) * 1.32 * var(--card-fit, 1)));
 }
 
 .identity-nav a:hover,
@@ -560,7 +551,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: calc(0.85rem * max(0.8, var(--card-fit, 1)));
+    gap: calc(var(--card-basis, 14.5px) * 0.94 * var(--card-fit, 1));
 }
 
 .home-social .contact-link {
@@ -584,8 +575,8 @@ body {
 
 .home-social .contact-link svg {
     display: block;
-    width: calc(16px * max(0.8, var(--card-fit, 1)));
-    height: calc(16px * max(0.8, var(--card-fit, 1)));
+    width: max(14px, calc(var(--card-basis, 14.5px) * 1.1 * var(--card-fit, 1)));
+    height: max(14px, calc(var(--card-basis, 14.5px) * 1.1 * var(--card-fit, 1)));
 }
 
 .home-social .contact-link[data-tooltip]::after {
@@ -1059,6 +1050,7 @@ body {
     }
 
     .city-panel,
+    .city-name,
     .city-blurb,
     .identity-detail,
     .identity-detail-body {
@@ -1071,22 +1063,17 @@ body {
         padding: 1rem;
     }
 
-    .identity-panel {
-        gap: calc(0.65rem * var(--card-fit, 1));
-        padding: calc(1.35rem * var(--card-fit, 1)) 1.2rem calc(1.15rem * var(--card-fit, 1));
-    }
-
-    .profile-orb {
-        width: calc(120px * var(--card-fit, 1));
-        height: calc(120px * var(--card-fit, 1));
-    }
-
     .city-years {
         letter-spacing: 0.08em;
     }
 
     .city-meta {
         padding: 0.75rem 0.5rem;
+    }
+
+    .city-panel:hover .city-name,
+    .city-panel.is-active .city-name {
+        opacity: 1;
     }
 
     .city-panel:hover .city-blurb,
