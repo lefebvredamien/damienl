@@ -84,7 +84,6 @@ const siteContent = {
             title: "Only Its Illusion",
             genre: "Dystopia",
             publication: "January 18, 2027",
-            preorderLabel: "Pre-Order Now",
             releaseChip: "Releases January 18, 2027",
             pages: 26,
             minutes: 19,
