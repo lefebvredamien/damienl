@@ -9,7 +9,11 @@
     }
 
     function getPassword() {
-        return String.fromCharCode(77, 111, 110, 97, 99, 111);
+        const passwords = [
+            String.fromCharCode(77, 111, 110, 97, 99, 111),
+            String.fromCharCode(70, 111, 114, 109, 117, 108, 97)
+        ];
+        return passwords;
     }
 
     function openProtected(link, message) {
@@ -18,7 +22,7 @@
             e.stopPropagation();
             const password = prompt(message);
             if (password === null) return;
-            if (password !== getPassword()) {
+            if (!getPassword().includes(password)) {
                 alert('Incorrect password. Please try again.');
                 return;
             }
