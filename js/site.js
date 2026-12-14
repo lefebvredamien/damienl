@@ -11,7 +11,8 @@
     function getPassword() {
         const passwords = [
             String.fromCharCode(77, 111, 110, 97, 99, 111),
-            String.fromCharCode(70, 111, 114, 109, 117, 108, 97)
+            String.fromCharCode(70, 111, 114, 109, 117, 108, 97, 49)
+
         ];
         return passwords;
     }
